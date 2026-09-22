@@ -318,7 +318,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 10 }} />
                 <Tooltip 
-                  formatter={(value: number | undefined) => [formatCurrency(value || 0, user?.currency), '']} 
+                  formatter={(value: any) => [formatCurrency(Number(value) || 0, user?.currency), '']} 
                   contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
                 />
                 <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }} />
@@ -361,7 +361,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     ))}
                   </Pie>
                   <Tooltip 
-                    formatter={(value: number | undefined) => [formatCurrency(value || 0, user?.currency), '']}
+                    formatter={(value: any) => [formatCurrency(Number(value) || 0, user?.currency), '']}
                     contentStyle={{ borderRadius: '12px', border: 'none' }}
                   />
                   <Legend wrapperStyle={{ fontSize: '11px' }} />

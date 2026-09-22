@@ -10,6 +10,7 @@ export type Category =
   | 'Entertainment' 
   | 'Health'
   | 'Food'
+  | 'Shopping'
   | 'Bills'
   | 'Salary'
   | 'Investment'

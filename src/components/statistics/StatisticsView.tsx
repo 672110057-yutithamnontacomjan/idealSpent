@@ -1,16 +1,10 @@
 import React from 'react';
 import { 
   BarChart3, 
-  Download, 
   FileText, 
   FileSpreadsheet, 
   Award, 
   TrendingUp, 
-  Calendar, 
-  CheckCircle2,
-  DollarSign,
-  PieChart as PieIcon,
-  Sparkles
 } from 'lucide-react';
 import { 
   ResponsiveContainer, 
@@ -35,10 +29,9 @@ export const StatisticsView: React.FC = () => {
   const totalCompletedValue = completedGoals.reduce((acc, i) => acc + i.price, 0);
 
   const totalIncome = transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
-  const totalExpense = transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
   const totalSaved = wishItems.reduce((s, i) => s + i.savedAmount, 0);
 
-  // Savings growth trajectory mock + dynamic data
+  // Savings growth trajectory data
   const savingsTrendData = [
     { date: '1 ก.พ.', savings: 12000, target: 45000 },
     { date: '1 มี.ค.', savings: 28000, target: 70000 },
@@ -90,7 +83,7 @@ export const StatisticsView: React.FC = () => {
           <div className="flex flex-wrap items-center gap-3">
             <button
               onClick={handleExportPDF}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-md shadow-rose-600/30 transition-all active:scale-95"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-md shadow-rose-600/30 transition-all active:scale-95 cursor-pointer"
             >
               <FileText className="w-4 h-4" />
               <span>{t.exportPDF}</span>
@@ -98,7 +91,7 @@ export const StatisticsView: React.FC = () => {
 
             <button
               onClick={handleExportExcel}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/30 transition-all active:scale-95"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/30 transition-all active:scale-95 cursor-pointer"
             >
               <FileSpreadsheet className="w-4 h-4" />
               <span>{t.exportExcel}</span>
@@ -177,7 +170,7 @@ export const StatisticsView: React.FC = () => {
               <XAxis dataKey="date" tick={{ fontSize: 11 }} />
               <YAxis tick={{ fontSize: 10 }} />
               <Tooltip 
-                formatter={(value: number | undefined) => [formatCurrency(value || 0, user?.currency), '']} 
+                formatter={(value: any) => [formatCurrency(Number(value) || 0, user?.currency), '']} 
                 contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
               />
               <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }} />
@@ -200,7 +193,7 @@ export const StatisticsView: React.FC = () => {
               <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
               <XAxis type="number" tick={{ fontSize: 10 }} />
               <YAxis dataKey="category" type="category" tick={{ fontSize: 11 }} width={80} />
-              <Tooltip formatter={(v: number | undefined) => [formatCurrency(v || 0, user?.currency), 'ยอดจ่าย']} />
+              <Tooltip formatter={(v: any) => [formatCurrency(Number(v) || 0, user?.currency), 'ยอดจ่าย']} />
               <Bar dataKey="amount" fill="#6366f1" radius={[0, 6, 6, 0]} />
             </BarChart>
           </ResponsiveContainer>
