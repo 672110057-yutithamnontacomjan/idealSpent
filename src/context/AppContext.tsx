@@ -2,6 +2,8 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import confetti from 'canvas-confetti';
 import { User, WishItem, Transaction, AppNotification, AIChatMessage, Priority, Category } from '../types';
 import { translations } from '../utils/translations';
+import { supabase, isSupabaseConfigured, configureSupabase } from '../lib/supabase';
+import { supabaseService } from '../lib/supabaseService';
 
 interface AppContextType {
   user: User | null;
@@ -16,16 +18,20 @@ interface AppContextType {
   theme: 'light' | 'dark';
   t: typeof translations.th;
   
+  isSupabaseConnected: boolean;
+  
   // Actions
   setDeviceMode: (mode: 'mobile' | 'responsive') => void;
   setActiveTab: (tab: string) => void;
   setLanguage: (lang: 'th' | 'en') => void;
   setTheme: (theme: 'light' | 'dark') => void;
+  configureSupabaseConnection: (url: string, anonKey: string) => boolean;
   
   // Auth
-  login: (email: string, password?: string) => boolean;
+  login: (email: string, password?: string) => Promise<{ success: boolean; error?: string }>;
   demoLogin: () => void;
-  register: (name: string, email: string, password?: string) => void;
+  register: (name: string, email: string, password?: string) => Promise<{ success: boolean; error?: string }>;
+  resetPassword: (email: string, newPassword: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
   updateUser: (data: Partial<User>) => void;
   
@@ -139,17 +145,73 @@ const DEFAULT_WISH_ITEMS: WishItem[] = [
       { id: 'dep-8', amount: 15000, date: '2026-03-20', note: 'ค่ามัดจำตั๋ว' },
     ],
   },
+  {
+    id: 'wish-5',
+    userId: 'user-01',
+    name: 'iPad Pro 13" (M4) + Apple Pencil Pro',
+    category: 'Electronics',
+    price: 39900,
+    savedAmount: 25000,
+    targetDate: '2026-10-15',
+    priority: 'high',
+    image: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=600&auto=format&fit=crop&q=80',
+    notes: 'จอ Ultra Retina XDR สำหรับวาดภาพและเขียนงาน',
+    createdAt: '2026-02-20',
+    deposits: [
+      { id: 'dep-9', amount: 15000, date: '2026-02-25', note: 'งวดแรก' },
+      { id: 'dep-10', amount: 10000, date: '2026-03-25', note: 'แบ่งจากเงินเดือน' },
+    ],
+  },
+  {
+    id: 'wish-6',
+    userId: 'user-01',
+    name: 'เก้าอี้เพื่อสุขภาพ Herman Miller Aeron',
+    category: 'Home',
+    price: 32000,
+    savedAmount: 32000,
+    targetDate: '2026-04-30',
+    priority: 'medium',
+    image: 'https://images.unsplash.com/photo-1580481077197-734ed1c40a55?w=600&auto=format&fit=crop&q=80',
+    notes: 'เก้าอี้ Ergonomic เพื่อสุขภาพหลังสำหรับนั่งทำงานนานๆ',
+    createdAt: '2026-01-05',
+    isCompleted: true,
+    completedAt: '2026-04-28',
+    deposits: [
+      { id: 'dep-11', amount: 16000, date: '2026-02-15', note: 'งวดแรก' },
+      { id: 'dep-12', amount: 16000, date: '2026-04-28', note: 'ครบเป้าหมาย 🎉' },
+    ],
+  },
+  {
+    id: 'wish-7',
+    userId: 'user-01',
+    name: 'จักรยานยนต์ไฟฟ้า Smart EV Scooter',
+    category: 'Vehicle',
+    price: 48000,
+    savedAmount: 12000,
+    targetDate: '2027-03-31',
+    priority: 'low',
+    image: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=600&auto=format&fit=crop&q=80',
+    notes: 'สำหรับเดินทางไปทำงานประหยัดค่าน้ำมันและเป็นมิตรกับสิ่งแวดล้อม',
+    createdAt: '2026-03-10',
+    deposits: [
+      { id: 'dep-13', amount: 12000, date: '2026-03-15', note: 'เงินดาวน์เริ่มต้น' },
+    ],
+  },
 ];
 
 const DEFAULT_TRANSACTIONS: Transaction[] = [
-  { id: 'tx-1', userId: 'user-01', amount: 45000, type: 'income', category: 'Salary', date: '2026-09-01', note: 'เงินเดือนประจำเดือน' },
-  { id: 'tx-2', userId: 'user-01', amount: 8500, type: 'income', category: 'Investment', date: '2026-09-05', note: 'งานฟรีแลนซ์ออกแบบเว็บ' },
-  { id: 'tx-3', userId: 'user-01', amount: 5500, type: 'expense', category: 'Food', date: '2026-09-03', note: 'จ่ายตลาดและทานอาหาร' },
-  { id: 'tx-4', userId: 'user-01', amount: 3200, type: 'expense', category: 'Bills', date: '2026-09-04', note: 'ค่าน้ำ ค่าไฟ อินเทอร์เน็ต' },
-  { id: 'tx-5', userId: 'user-01', amount: 2400, type: 'expense', category: 'Travel', date: '2026-09-07', note: 'ค่าน้ำมันและ BTS' },
-  { id: 'tx-6', userId: 'user-01', amount: 4800, type: 'expense', category: 'Shopping', date: '2026-09-10', note: 'เสื้อผ้าและของใช้' },
-  { id: 'tx-7', userId: 'user-01', amount: 1500, type: 'expense', category: 'Entertainment', date: '2026-09-12', note: 'ดูหนังและสตรีมมิ่ง' },
-  { id: 'tx-8', userId: 'user-01', amount: 5000, type: 'saving', category: 'Electronics', date: '2026-09-15', note: 'ออมเงินเข้า iPhone 18 Pro', wishItemId: 'wish-1' },
+  { id: 'tx-1', userId: 'user-01', amount: 45000, type: 'income', category: 'Salary', date: '2026-09-01', note: 'เงินเดือนประจำเดือนกันยายน' },
+  { id: 'tx-2', userId: 'user-01', amount: 12500, type: 'income', category: 'Investment', date: '2026-09-05', note: 'งานฟรีแลนซ์ออกแบบ UX/UI Design' },
+  { id: 'tx-3', userId: 'user-01', amount: 3500, type: 'income', category: 'Investment', date: '2026-09-08', note: 'เงินปันผลหุ้นและกองทุนรวม' },
+  { id: 'tx-4', userId: 'user-01', amount: 5500, type: 'expense', category: 'Food', date: '2026-09-03', note: 'จ่ายตลาดสดและของสดเข้าตู้เย็น' },
+  { id: 'tx-5', userId: 'user-01', amount: 1200, type: 'expense', category: 'Food', date: '2026-09-06', note: 'ทานอาหารมื้อพิเศษกับครอบครัว' },
+  { id: 'tx-6', userId: 'user-01', amount: 3200, type: 'expense', category: 'Bills', date: '2026-09-04', note: 'ค่าน้ำ ค่าไฟ อินเทอร์เน็ตบ้าน' },
+  { id: 'tx-7', userId: 'user-01', amount: 2400, type: 'expense', category: 'Travel', date: '2026-09-07', note: 'ค่าน้ำมันรถยนต์และบัตร BTS' },
+  { id: 'tx-8', userId: 'user-01', amount: 4800, type: 'expense', category: 'Shopping', date: '2026-09-10', note: 'เสื้อผ้าทำงานและอุปกรณ์เครื่องแต่งกาย' },
+  { id: 'tx-9', userId: 'user-01', amount: 1500, type: 'expense', category: 'Entertainment', date: '2026-09-12', note: 'บัตรชมภาพยนตร์และสมาชิกสตรีมมิ่ง' },
+  { id: 'tx-10', userId: 'user-01', amount: 800, type: 'expense', category: 'Health', date: '2026-09-14', note: 'วิตามินและอาหารเสริมบำรุงสุขภาพ' },
+  { id: 'tx-11', userId: 'user-01', amount: 5000, type: 'saving', category: 'Electronics', date: '2026-09-15', note: 'ออมเงินเข้า iPhone 18 Pro', wishItemId: 'wish-1' },
+  { id: 'tx-12', userId: 'user-01', amount: 3000, type: 'saving', category: 'Electronics', date: '2026-09-16', note: 'ออมเงินเข้า iPad Pro M4', wishItemId: 'wish-5' },
 ];
 
 const DEFAULT_NOTIFICATIONS: AppNotification[] = [
@@ -200,17 +262,34 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Load initial state from LocalStorage or defaults
   const [user, setUser] = useState<User | null>(() => {
     const saved = localStorage.getItem('wishplan_user');
-    return saved ? JSON.parse(saved) : DEFAULT_USER;
+    if (!saved) return null;
+    try {
+      const parsed = JSON.parse(saved);
+      // If the saved user is the placeholder/mock user, clear it so user lands on login
+      if (parsed?.id === 'user-01' && parsed?.email === 'somchai.wish@example.com') {
+        localStorage.removeItem('wishplan_user');
+        localStorage.removeItem('wishplan_wish_items');
+        localStorage.removeItem('wishplan_transactions');
+        return null;
+      }
+      return parsed;
+    } catch {
+      return null;
+    }
   });
 
   const [wishItems, setWishItems] = useState<WishItem[]>(() => {
+    const savedUser = localStorage.getItem('wishplan_user');
+    if (!savedUser) return [];
     const saved = localStorage.getItem('wishplan_wish_items');
-    return saved ? JSON.parse(saved) : DEFAULT_WISH_ITEMS;
+    return saved ? JSON.parse(saved) : [];
   });
 
   const [transactions, setTransactions] = useState<Transaction[]>(() => {
+    const savedUser = localStorage.getItem('wishplan_user');
+    if (!savedUser) return [];
     const saved = localStorage.getItem('wishplan_transactions');
-    return saved ? JSON.parse(saved) : DEFAULT_TRANSACTIONS;
+    return saved ? JSON.parse(saved) : [];
   });
 
   const [notifications, setNotifications] = useState<AppNotification[]>(() => {
@@ -266,6 +345,43 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [theme]);
 
+  // Supabase Auth and Data Sync
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+
+    // Check active session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) {
+        supabaseService.getProfile(session.user.id).then((prof) => {
+          if (prof) setUser(prof);
+        });
+        supabaseService.getWishItems(session.user.id).then((items) => {
+          if (items.length > 0) setWishItems(items);
+        });
+        supabaseService.getTransactions(session.user.id).then((txs) => {
+          if (txs.length > 0) setTransactions(txs);
+        });
+      }
+    });
+
+    const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (session?.user) {
+        const prof = await supabaseService.getProfile(session.user.id);
+        if (prof) setUser(prof);
+        const items = await supabaseService.getWishItems(session.user.id);
+        if (items.length > 0) setWishItems(items);
+        const txs = await supabaseService.getTransactions(session.user.id);
+        if (txs.length > 0) setTransactions(txs);
+      } else if (event === 'SIGNED_OUT') {
+        setUser(null);
+      }
+    });
+
+    return () => {
+      authListener.subscription.unsubscribe();
+    };
+  }, []);
+
   const setLanguage = (lang: 'th' | 'en') => {
     setLanguageState(lang);
     if (user) {
@@ -280,51 +396,252 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
-  const login = (email: string, _password?: string): boolean => {
-    const loggedUser: User = {
-      ...DEFAULT_USER,
-      email,
-      name: email.split('@')[0] || 'User',
-    };
-    setUser(loggedUser);
-    return true;
+  const configureSupabaseConnection = (url: string, anonKey: string) => {
+    return configureSupabase(url, anonKey);
+  };
+
+  const login = async (email: string, password?: string): Promise<{ success: boolean; error?: string }> => {
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanPassword = password?.trim() || '';
+
+    if (!cleanEmail) {
+      return { success: false, error: 'กรุณากรอกอีเมล' };
+    }
+    if (!cleanPassword) {
+      return { success: false, error: 'กรุณากรอกรหัสผ่าน' };
+    }
+
+    // 1. Primary: Sign in directly via Supabase Auth
+    if (isSupabaseConfigured && cleanPassword) {
+      try {
+        const res: any = await supabaseService.signIn(cleanEmail, cleanPassword);
+        if (res.error) {
+          let msg = res.error.message || '';
+          if (msg.includes('Invalid login credentials')) {
+            msg = 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
+          } else if (msg.includes('Email not confirmed')) {
+            msg = 'กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ';
+          }
+          return { success: false, error: msg };
+        }
+
+        if (res.data?.user) {
+          const prof = await supabaseService.getProfile(res.data.user.id);
+          const loggedUser: User = prof || {
+            ...DEFAULT_USER,
+            id: res.data.user.id,
+            email: res.data.user.email || cleanEmail,
+            name: res.data.user.user_metadata?.name || cleanEmail.split('@')[0],
+          };
+
+          setUser(loggedUser);
+          localStorage.setItem('wishplan_user', JSON.stringify(loggedUser));
+
+          // Fetch user's wish items and transactions from Supabase
+          const items = await supabaseService.getWishItems(res.data.user.id);
+          setWishItems(items);
+          const txs = await supabaseService.getTransactions(res.data.user.id);
+          setTransactions(txs);
+
+          return { success: true };
+        }
+      } catch (err: any) {
+        return { success: false, error: err.message || 'ไม่สามารถเชื่อมต่อกับ Supabase ได้' };
+      }
+    }
+
+    // 2. Fallback for demo users
+    if (cleanEmail === 'somchai.wish@example.com' || cleanEmail.includes('demo') || cleanEmail.includes('wishplan.app')) {
+      const loggedUser: User = {
+        ...DEFAULT_USER,
+        email: cleanEmail,
+        name: cleanEmail.split('@')[0] || 'User',
+      };
+      setUser(loggedUser);
+      localStorage.setItem('wishplan_user', JSON.stringify(loggedUser));
+      return { success: true };
+    }
+
+    return { success: false, error: 'ไม่พบบัญชีผู้ใช้นี้ หรือรหัสผ่านไม่ถูกต้อง กรุณาสมัครสมาชิกก่อนเข้าใช้งาน' };
   };
 
   const demoLogin = () => {
     setUser(DEFAULT_USER);
+    setWishItems(DEFAULT_WISH_ITEMS);
+    setTransactions(DEFAULT_TRANSACTIONS);
+    setNotifications(DEFAULT_NOTIFICATIONS);
+    setAiChatMessages(DEFAULT_AI_CHAT);
+    localStorage.setItem('wishplan_user', JSON.stringify(DEFAULT_USER));
+    localStorage.setItem('wishplan_wish_items', JSON.stringify(DEFAULT_WISH_ITEMS));
+    localStorage.setItem('wishplan_transactions', JSON.stringify(DEFAULT_TRANSACTIONS));
   };
 
-  const register = (name: string, email: string, _password?: string) => {
+  const register = async (name: string, email: string, password?: string): Promise<{ success: boolean; error?: string }> => {
+    const cleanName = name.trim();
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanPassword = password?.trim() || '';
+
+    if (!cleanName) {
+      return { success: false, error: 'กรุณากรอกชื่อ - นามสกุล' };
+    }
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      return { success: false, error: 'กรุณากรอกอีเมลให้ถูกต้อง' };
+    }
+    if (!cleanPassword || cleanPassword.length < 6) {
+      return { success: false, error: 'รหัสผ่านต้องมีความยาวอย่างน้อย 6 ตัวอักษร' };
+    }
+
+    // 1. Primary: Save directly to Supabase Auth & public.profiles
+    if (isSupabaseConfigured && cleanPassword) {
+      const res: any = await supabaseService.signUp(cleanEmail, cleanPassword, cleanName);
+      if (res.error) {
+        let msg = res.error.message || 'สมัครสมาชิกบน Supabase ไม่สำเร็จ';
+        if (msg.includes('already registered') || msg.includes('unique constraint')) {
+          msg = 'อีเมลนี้ถูกลงทะเบียนบน Supabase ไว้แล้ว กรุณาไปที่หน้าเข้าสู่ระบบ';
+        }
+        return { success: false, error: msg };
+      }
+
+      if (res.data?.user) {
+        const userId = res.data.user.id;
+        const prof = await supabaseService.getProfile(userId);
+        const loggedUser: User = prof || {
+          id: userId,
+          name: cleanName,
+          email: cleanEmail,
+          avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(cleanName)}`,
+          monthlyIncome: 45000,
+          monthlySavingsGoal: 15000,
+          currency: 'THB',
+          language: 'th',
+          theme: 'light',
+          notificationsEnabled: true,
+          createdAt: new Date().toISOString().split('T')[0],
+        };
+
+        // Set active user and persist session
+        setUser(loggedUser);
+        localStorage.setItem('wishplan_user', JSON.stringify(loggedUser));
+
+        // Start with clean items/transactions for new Supabase user
+        setWishItems([]);
+        setTransactions([]);
+
+        addNotification({
+          title: `🎉 ยินดีต้อนรับคุณ ${cleanName}`,
+          message: 'บันทึกบัญชีลงใน Supabase สำเร็จแล้ว ข้อมูลจะซิงก์บนคลาวด์แบบเรียลไทม์!',
+          type: 'success',
+        });
+
+        return { success: true };
+      }
+    }
+
+    // 2. Offline / Local fallback if Supabase is disabled
+    const userId = `user-${Date.now()}`;
     const newUser: User = {
-      id: `user-${Date.now()}`,
-      name,
-      email,
-      avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${name}`,
-      monthlyIncome: 35000,
-      monthlySavingsGoal: 10000,
+      id: userId,
+      name: cleanName,
+      email: cleanEmail,
+      avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(cleanName)}`,
+      monthlyIncome: 45000,
+      monthlySavingsGoal: 15000,
       currency: 'THB',
       language: 'th',
       theme: 'light',
       notificationsEnabled: true,
       createdAt: new Date().toISOString().split('T')[0],
     };
+
     setUser(newUser);
+    localStorage.setItem('wishplan_user', JSON.stringify(newUser));
+
+    return { success: true };
   };
 
-  const logout = () => {
+  const resetPassword = async (email: string, newPassword: string): Promise<{ success: boolean; error?: string }> => {
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanPassword = newPassword?.trim() || '';
+
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      return { success: false, error: 'กรุณากรอกอีเมลให้ถูกต้อง' };
+    }
+    if (!cleanPassword || cleanPassword.length < 6) {
+      return { success: false, error: 'รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย 6 ตัวอักษร' };
+    }
+
+    let updated = false;
+
+    // 1. Supabase Cloud Reset
+    if (isSupabaseConfigured && supabase) {
+      const res: any = await supabaseService.resetPassword(cleanEmail, cleanPassword);
+      if (res.success) {
+        updated = true;
+      } else if (res.error && !res.error.includes('ไม่พบ')) {
+        return { success: false, error: res.error };
+      }
+    }
+
+    // 2. Local registered accounts reset
+    const localAccountsStr = localStorage.getItem('wishplan_registered_accounts');
+    if (localAccountsStr) {
+      try {
+        const localAccounts = JSON.parse(localAccountsStr);
+        const index = localAccounts.findIndex((acc: any) => acc.email.toLowerCase() === cleanEmail);
+        if (index !== -1) {
+          localAccounts[index].password = cleanPassword;
+          localStorage.setItem('wishplan_registered_accounts', JSON.stringify(localAccounts));
+          updated = true;
+        }
+      } catch (err) {
+        console.warn('Local account update note:', err);
+      }
+    }
+
+    if (!updated) {
+      return { success: false, error: 'ไม่พบบัญชีผู้ใช้นี้ในระบบ กรุณาตรวจสอบอีเมลอีกครั้ง' };
+    }
+
+    addNotification({
+      title: '🔑 ตั้งรหัสผ่านใหม่เรียบร้อยแล้ว',
+      message: 'รหัสผ่านของคุณถูกเปลี่ยนเรียบร้อยแล้ว สามารถเข้าสู่ระบบด้วยรหัสผ่านใหม่ได้ทันที',
+      type: 'success',
+    });
+
+    return { success: true };
+  };
+
+  const logout = async () => {
+    if (isSupabaseConfigured) {
+      try {
+        await supabaseService.signOut();
+      } catch (err) {
+        console.warn('Sign out notice:', err);
+      }
+    }
     setUser(null);
+    setWishItems([]);
+    setTransactions([]);
+    localStorage.removeItem('wishplan_user');
+    localStorage.removeItem('wishplan_wish_items');
+    localStorage.removeItem('wishplan_transactions');
   };
 
-  const updateUser = (data: Partial<User>) => {
+  const updateUser = async (data: Partial<User>) => {
     if (!user) return;
-    setUser({ ...user, ...data });
+    const updated = { ...user, ...data };
+    setUser(updated);
+    if (isSupabaseConfigured && user.id && !user.id.startsWith('user-01')) {
+      await supabaseService.updateProfile(user.id, data);
+    }
   };
 
-  const addWishItem = (itemData: Omit<WishItem, 'id' | 'userId' | 'createdAt' | 'savedAmount'> & { initialDeposit?: number }) => {
+  const addWishItem = async (itemData: Omit<WishItem, 'id' | 'userId' | 'createdAt' | 'savedAmount'> & { initialDeposit?: number }) => {
     const initialDeposit = itemData.initialDeposit || 0;
+    const tempId = `wish-${Date.now()}`;
     const newItem: WishItem = {
       ...itemData,
-      id: `wish-${Date.now()}`,
+      id: tempId,
       userId: user?.id || 'guest',
       savedAmount: initialDeposit,
       createdAt: new Date().toISOString().split('T')[0],
@@ -341,8 +658,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     setWishItems(prev => [newItem, ...prev]);
 
+    if (isSupabaseConfigured && user?.id && !user.id.startsWith('user-01')) {
+      const dbRow = await supabaseService.createWishItem(user.id, itemData);
+      if (dbRow) {
+        setWishItems(prev => prev.map(i => i.id === tempId ? { ...i, id: dbRow.id } : i));
+      }
+    }
+
     if (initialDeposit > 0) {
-      // Record saving transaction
       addTransaction({
         amount: initialDeposit,
         type: 'saving',
@@ -360,7 +683,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   };
 
-  const editWishItem = (id: string, itemData: Partial<WishItem>) => {
+  const editWishItem = async (id: string, itemData: Partial<WishItem>) => {
     setWishItems(prev => prev.map(item => {
       if (item.id === id) {
         const updated = { ...item, ...itemData };
@@ -372,17 +695,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
       return item;
     }));
+
+    if (isSupabaseConfigured && user?.id && !user.id.startsWith('user-01')) {
+      await supabaseService.updateWishItem(id, itemData);
+    }
   };
 
-  const deleteWishItem = (id: string) => {
+  const deleteWishItem = async (id: string) => {
     setWishItems(prev => prev.filter(item => item.id !== id));
+    if (isSupabaseConfigured && user?.id && !user.id.startsWith('user-01')) {
+      await supabaseService.deleteWishItem(id);
+    }
   };
 
-  const depositToWishItem = (id: string, amount: number, note?: string) => {
+  const depositToWishItem = async (id: string, amount: number, note?: string) => {
     if (amount <= 0) return;
 
     let justCompleted = false;
     let completedItemName = '';
+    const targetItem = wishItems.find(i => i.id === id);
 
     setWishItems(prev => prev.map(item => {
       if (item.id === id) {
@@ -411,8 +742,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return item;
     }));
 
-    // Record Transaction
-    const targetItem = wishItems.find(i => i.id === id);
+    if (isSupabaseConfigured && user?.id && targetItem && !user.id.startsWith('user-01')) {
+      await supabaseService.depositToWishItem(user.id, id, amount, targetItem.savedAmount, targetItem.price, note);
+    }
+
     addTransaction({
       amount,
       type: 'saving',
@@ -423,16 +756,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
 
     if (justCompleted) {
-      // Fire celebration confetti!
       try {
-        confetti({
-          particleCount: 120,
-          spread: 80,
-          origin: { y: 0.6 },
-        });
-      } catch {
-        // Confetti fallback
-      }
+        confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+      } catch {}
 
       addNotification({
         title: `🎉 บรรลุเป้าหมายสำเร็จ! ${completedItemName}`,
@@ -448,17 +774,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
-  const addTransaction = (txData: Omit<Transaction, 'id' | 'userId'>) => {
+  const addTransaction = async (txData: Omit<Transaction, 'id' | 'userId'>) => {
+    const tempId = `tx-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`;
     const newTx: Transaction = {
       ...txData,
-      id: `tx-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`,
+      id: tempId,
       userId: user?.id || 'guest',
     };
     setTransactions(prev => [newTx, ...prev]);
+
+    if (isSupabaseConfigured && user?.id && !user.id.startsWith('user-01')) {
+      const dbRow = await supabaseService.createTransaction(user.id, txData);
+      if (dbRow) {
+        setTransactions(prev => prev.map(t => t.id === tempId ? { ...t, id: dbRow.id } : t));
+      }
+    }
   };
 
-  const deleteTransaction = (id: string) => {
+  const deleteTransaction = async (id: string) => {
     setTransactions(prev => prev.filter(t => t.id !== id));
+    if (isSupabaseConfigured && user?.id && !user.id.startsWith('user-01')) {
+      await supabaseService.deleteTransaction(id);
+    }
   };
 
   const markNotificationAsRead = (id: string) => {
@@ -603,13 +940,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         language,
         theme,
         t,
+        isSupabaseConnected: isSupabaseConfigured,
         setDeviceMode,
         setActiveTab,
         setLanguage,
         setTheme,
+        configureSupabaseConnection,
         login,
         demoLogin,
         register,
+        resetPassword,
         logout,
         updateUser,
         addWishItem,

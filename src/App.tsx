@@ -27,7 +27,11 @@ export const AppContent: React.FC = () => {
   const [isAddTransactionOpen, setIsAddTransactionOpen] = useState(false);
 
   if (!isAuthenticated) {
-    return <AuthModal />;
+    return (
+      <DeviceFrame>
+        <AuthModal />
+      </DeviceFrame>
+    );
   }
 
   return (
