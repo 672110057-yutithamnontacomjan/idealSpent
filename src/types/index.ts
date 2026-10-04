@@ -93,3 +93,20 @@ export interface AIChatMessage {
   timestamp: string;
   suggestions?: string[];
 }
+
+export interface CategoryBudget {
+  category: Category;
+  monthlyLimit: number;
+}
+
+export interface RecurringExpense {
+  id: string;
+  name: string;
+  amount: number;
+  category: Category;
+  billingCycle: 'monthly' | 'yearly';
+  billingDay: number; // 1 - 31
+  isActive: boolean;
+  notes?: string;
+  lastPaidDate?: string;
+}

@@ -1,6 +1,16 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import confetti from 'canvas-confetti';
-import { User, WishItem, Transaction, AppNotification, AIChatMessage, Priority, Category } from '../types';
+import { 
+  User, 
+  WishItem, 
+  Transaction, 
+  AppNotification, 
+  AIChatMessage, 
+  Priority, 
+  Category, 
+  CategoryBudget, 
+  RecurringExpense 
+} from '../types';
 import { translations } from '../utils/translations';
 import { supabase, isSupabaseConfigured, configureSupabase } from '../lib/supabase';
 import { supabaseService } from '../lib/supabaseService';
@@ -19,6 +29,16 @@ interface AppContextType {
   t: typeof translations.th;
   
   isSupabaseConnected: boolean;
+
+  // Level 1: Category Budgets & Recurring Subscriptions
+  categoryBudgets: CategoryBudget[];
+  recurringExpenses: RecurringExpense[];
+  updateCategoryBudget: (category: Category, monthlyLimit: number) => void;
+  addRecurringExpense: (expense: Omit<RecurringExpense, 'id'>) => void;
+  updateRecurringExpense: (id: string, expense: Partial<RecurringExpense>) => void;
+  deleteRecurringExpense: (id: string) => void;
+  payRecurringExpense: (id: string) => void;
+  smartDepositSplit: (amount: number, strategy: 'priority' | 'urgency' | 'equal', note?: string) => { distributedCount: number; completedCount: number };
   
   // Actions
   setDeviceMode: (mode: 'mobile' | 'responsive') => void;
@@ -30,7 +50,7 @@ interface AppContextType {
   // Auth
   login: (email: string, password?: string) => Promise<{ success: boolean; error?: string }>;
   demoLogin: () => void;
-  register: (name: string, email: string, password?: string) => Promise<{ success: boolean; error?: string }>;
+  register: (name: string, email: string, password?: string, monthlyIncome?: number, monthlySavingsGoal?: number) => Promise<{ success: boolean; error?: string }>;
   resetPassword: (email: string, newPassword: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
   updateUser: (data: Partial<User>) => void;
@@ -256,6 +276,59 @@ const DEFAULT_AI_CHAT: AIChatMessage[] = [
   },
 ];
 
+const DEFAULT_CATEGORY_BUDGETS: CategoryBudget[] = [
+  { category: 'Food', monthlyLimit: 8000 },
+  { category: 'Shopping', monthlyLimit: 4000 },
+  { category: 'Bills', monthlyLimit: 4000 },
+  { category: 'Travel', monthlyLimit: 3000 },
+  { category: 'Entertainment', monthlyLimit: 2500 },
+  { category: 'Health', monthlyLimit: 2000 },
+  { category: 'Other', monthlyLimit: 3000 },
+];
+
+const DEFAULT_RECURRING_EXPENSES: RecurringExpense[] = [
+  {
+    id: 'rec-1',
+    name: 'Netflix Premium (Family 4K)',
+    amount: 419,
+    category: 'Entertainment',
+    billingCycle: 'monthly',
+    billingDay: 25,
+    isActive: true,
+    notes: 'แชร์กับครอบครัว 4 คน',
+  },
+  {
+    id: 'rec-2',
+    name: 'Spotify Premium Duo',
+    amount: 179,
+    category: 'Entertainment',
+    billingCycle: 'monthly',
+    billingDay: 18,
+    isActive: true,
+    notes: 'สำหรับฟังเพลงตอนทำงาน',
+  },
+  {
+    id: 'rec-3',
+    name: 'อินเทอร์เน็ตไฟเบอร์ 1000/500 Mbps',
+    amount: 599,
+    category: 'Bills',
+    billingCycle: 'monthly',
+    billingDay: 5,
+    isActive: true,
+    notes: 'เน็ตบ้านสำหรับ WFH',
+  },
+  {
+    id: 'rec-4',
+    name: 'สมาชิกฟิตเนส Fitness Center',
+    amount: 1450,
+    category: 'Health',
+    billingCycle: 'monthly',
+    billingDay: 1,
+    isActive: true,
+    notes: 'ออกกำลังกายเพื่อสุขภาพ',
+  },
+];
+
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -292,6 +365,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return saved ? JSON.parse(saved) : [];
   });
 
+  const [categoryBudgets, setCategoryBudgets] = useState<CategoryBudget[]>(() => {
+    const saved = localStorage.getItem('wishplan_category_budgets');
+    return saved ? JSON.parse(saved) : DEFAULT_CATEGORY_BUDGETS;
+  });
+
+  const [recurringExpenses, setRecurringExpenses] = useState<RecurringExpense[]>(() => {
+    const saved = localStorage.getItem('wishplan_recurring_expenses');
+    return saved ? JSON.parse(saved) : DEFAULT_RECURRING_EXPENSES;
+  });
+
   const [notifications, setNotifications] = useState<AppNotification[]>(() => {
     const saved = localStorage.getItem('wishplan_notifications');
     return saved ? JSON.parse(saved) : DEFAULT_NOTIFICATIONS;
@@ -326,6 +409,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [transactions]);
 
   useEffect(() => {
+    localStorage.setItem('wishplan_category_budgets', JSON.stringify(categoryBudgets));
+  }, [categoryBudgets]);
+
+  useEffect(() => {
+    localStorage.setItem('wishplan_recurring_expenses', JSON.stringify(recurringExpenses));
+  }, [recurringExpenses]);
+
+  useEffect(() => {
     localStorage.setItem('wishplan_notifications', JSON.stringify(notifications));
   }, [notifications]);
 
@@ -353,7 +444,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session?.user) {
         supabaseService.getProfile(session.user.id).then((prof) => {
-          if (prof) setUser(prof);
+          if (prof) {
+            setUser(prof);
+          } else {
+            // Profile was deleted from Supabase DB
+            setUser(null);
+            localStorage.removeItem('wishplan_user');
+          }
         });
         supabaseService.getWishItems(session.user.id).then((items) => {
           if (items.length > 0) setWishItems(items);
@@ -361,19 +458,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         supabaseService.getTransactions(session.user.id).then((txs) => {
           if (txs.length > 0) setTransactions(txs);
         });
+      } else {
+        // No active session in Supabase
+        const saved = localStorage.getItem('wishplan_user');
+        if (saved && JSON.parse(saved).id !== 'user-01') {
+          setUser(null);
+          localStorage.removeItem('wishplan_user');
+        }
       }
     });
 
     const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (session?.user) {
         const prof = await supabaseService.getProfile(session.user.id);
-        if (prof) setUser(prof);
+        if (prof) {
+          setUser(prof);
+        } else {
+          setUser(null);
+          localStorage.removeItem('wishplan_user');
+        }
         const items = await supabaseService.getWishItems(session.user.id);
         if (items.length > 0) setWishItems(items);
         const txs = await supabaseService.getTransactions(session.user.id);
         if (txs.length > 0) setTransactions(txs);
       } else if (event === 'SIGNED_OUT') {
         setUser(null);
+        localStorage.removeItem('wishplan_user');
       }
     });
 
@@ -476,7 +586,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     localStorage.setItem('wishplan_transactions', JSON.stringify(DEFAULT_TRANSACTIONS));
   };
 
-  const register = async (name: string, email: string, password?: string): Promise<{ success: boolean; error?: string }> => {
+  const register = async (name: string, email: string, password?: string, monthlyIncome: number = 0, monthlySavingsGoal: number = 0): Promise<{ success: boolean; error?: string }> => {
     const cleanName = name.trim();
     const cleanEmail = email.trim().toLowerCase();
     const cleanPassword = password?.trim() || '';
@@ -493,7 +603,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     // 1. Primary: Save directly to Supabase Auth & public.profiles
     if (isSupabaseConfigured && cleanPassword) {
-      const res: any = await supabaseService.signUp(cleanEmail, cleanPassword, cleanName);
+      const res: any = await supabaseService.signUp(cleanEmail, cleanPassword, cleanName, monthlyIncome, monthlySavingsGoal);
       if (res.error) {
         let msg = res.error.message || 'สมัครสมาชิกบน Supabase ไม่สำเร็จ';
         if (msg.includes('already registered') || msg.includes('unique constraint')) {
@@ -504,14 +614,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       if (res.data?.user) {
         const userId = res.data.user.id;
-        const prof = await supabaseService.getProfile(userId);
-        const loggedUser: User = prof || {
+        const loggedUser: User = {
           id: userId,
           name: cleanName,
           email: cleanEmail,
           avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(cleanName)}`,
-          monthlyIncome: 45000,
-          monthlySavingsGoal: 15000,
+          monthlyIncome: monthlyIncome,
+          monthlySavingsGoal: monthlySavingsGoal,
           currency: 'THB',
           language: 'th',
           theme: 'light',
@@ -544,8 +653,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       name: cleanName,
       email: cleanEmail,
       avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(cleanName)}`,
-      monthlyIncome: 45000,
-      monthlySavingsGoal: 15000,
+      monthlyIncome: monthlyIncome,
+      monthlySavingsGoal: monthlySavingsGoal,
       currency: 'THB',
       language: 'th',
       theme: 'light',
@@ -789,6 +898,196 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setTransactions(prev => prev.map(t => t.id === tempId ? { ...t, id: dbRow.id } : t));
       }
     }
+
+    // Budget Limit Alert Check for Expenses
+    if (txData.type === 'expense') {
+      const budget = categoryBudgets.find(b => b.category === txData.category);
+      if (budget && budget.monthlyLimit > 0) {
+        const currentMonth = (txData.date || new Date().toISOString()).substring(0, 7);
+        const currentCatSpent = transactions
+          .filter(t => t.type === 'expense' && t.category === txData.category && t.date.startsWith(currentMonth))
+          .reduce((sum, t) => sum + t.amount, 0) + txData.amount;
+
+        const ratio = currentCatSpent / budget.monthlyLimit;
+        if (ratio >= 1.0) {
+          addNotification({
+            title: `⚠️ แจ้งเตือนเกินงบประมาณ: หมวด ${txData.category}`,
+            message: `ยอดใช้จ่ายสะสม ฿${currentCatSpent.toLocaleString()} ทะลุงบที่ตั้งไว้ ฿${budget.monthlyLimit.toLocaleString()} แล้ว!`,
+            type: 'warning',
+          });
+        } else if (ratio >= 0.8) {
+          addNotification({
+            title: `⚡ ใกล้เต็มงบประมาณ: หมวด ${txData.category} (${Math.round(ratio * 100)}%)`,
+            message: `ใช้ไปแล้ว ฿${currentCatSpent.toLocaleString()} จากงบที่กำหนดไว้ ฿${budget.monthlyLimit.toLocaleString()}`,
+            type: 'reminder',
+          });
+        }
+      }
+    }
+  };
+
+  const updateCategoryBudget = (category: Category, monthlyLimit: number) => {
+    setCategoryBudgets(prev => {
+      const exists = prev.some(b => b.category === category);
+      if (exists) {
+        return prev.map(b => b.category === category ? { ...b, monthlyLimit } : b);
+      }
+      return [...prev, { category, monthlyLimit }];
+    });
+  };
+
+  const addRecurringExpense = (expenseData: Omit<RecurringExpense, 'id'>) => {
+    const newExpense: RecurringExpense = {
+      ...expenseData,
+      id: `rec-${Date.now()}`,
+    };
+    setRecurringExpenses(prev => [...prev, newExpense]);
+    addNotification({
+      title: `🔄 เพิ่มค่าบริการประจำ: ${expenseData.name}`,
+      message: `บันทึกรายการ ฿${expenseData.amount.toLocaleString()} รอบตัดบิลวันที่ ${expenseData.billingDay} ของทุกเดือน`,
+      type: 'info',
+    });
+  };
+
+  const updateRecurringExpense = (id: string, data: Partial<RecurringExpense>) => {
+    setRecurringExpenses(prev => prev.map(r => r.id === id ? { ...r, ...data } : r));
+  };
+
+  const deleteRecurringExpense = (id: string) => {
+    setRecurringExpenses(prev => prev.filter(r => r.id !== id));
+  };
+
+  const payRecurringExpense = (id: string) => {
+    const expense = recurringExpenses.find(r => r.id === id);
+    if (!expense) return;
+
+    const today = new Date().toISOString().split('T')[0];
+    updateRecurringExpense(id, { lastPaidDate: today });
+
+    addTransaction({
+      amount: expense.amount,
+      type: 'expense',
+      category: expense.category,
+      date: today,
+      note: `ชำระบิลประจำ: ${expense.name}`,
+    });
+
+    addNotification({
+      title: `💳 บันทึกชำระบิล: ${expense.name}`,
+      message: `บันทึกรายจ่าย ฿${expense.amount.toLocaleString()} หมวด ${expense.category} เรียบร้อยแล้ว`,
+      type: 'success',
+    });
+  };
+
+  const smartDepositSplit = (
+    totalAmount: number,
+    strategy: 'priority' | 'urgency' | 'equal',
+    note?: string
+  ) => {
+    if (totalAmount <= 0) return { distributedCount: 0, completedCount: 0 };
+    const active = wishItems.filter(i => !i.isCompleted && i.savedAmount < i.price);
+    if (active.length === 0) return { distributedCount: 0, completedCount: 0 };
+
+    // Calculate weights
+    const weights: { [id: string]: number } = {};
+    if (strategy === 'priority') {
+      const priorityWeight: Record<Priority, number> = { high: 5, medium: 3, low: 2 };
+      active.forEach(i => {
+        weights[i.id] = priorityWeight[i.priority] || 2;
+      });
+    } else if (strategy === 'urgency') {
+      const now = new Date();
+      active.forEach(i => {
+        const days = Math.max(1, Math.ceil((new Date(i.targetDate).getTime() - now.getTime()) / (1000 * 60 * 60 * 24)));
+        weights[i.id] = Math.max(1, Math.round(1000 / Math.min(days, 365)));
+      });
+    } else {
+      active.forEach(i => {
+        weights[i.id] = 1;
+      });
+    }
+
+    const totalWeight = Object.values(weights).reduce((a, b) => a + b, 0);
+    let distributedCount = 0;
+    let completedCount = 0;
+    const completedNames: string[] = [];
+
+    // Distribute
+    let remainingBudget = totalAmount;
+    const allocations: { item: WishItem; allocated: number }[] = [];
+
+    active.forEach((item, index) => {
+      let share = index === active.length - 1 
+        ? remainingBudget 
+        : Math.round((weights[item.id] / totalWeight) * totalAmount);
+      
+      share = Math.min(share, remainingBudget);
+      remainingBudget -= share;
+      if (share > 0) {
+        allocations.push({ item, allocated: share });
+      }
+    });
+
+    const today = new Date().toISOString().split('T')[0];
+    setWishItems(prev => prev.map(item => {
+      const alloc = allocations.find(a => a.item.id === item.id);
+      if (!alloc || alloc.allocated <= 0) return item;
+
+      const newSaved = item.savedAmount + alloc.allocated;
+      const willComplete = newSaved >= item.price && !item.isCompleted;
+      if (willComplete) {
+        completedCount++;
+        completedNames.push(item.name);
+      }
+      distributedCount++;
+
+      return {
+        ...item,
+        savedAmount: newSaved,
+        isCompleted: item.isCompleted || willComplete,
+        completedAt: willComplete ? today : item.completedAt,
+        deposits: [
+          ...(item.deposits || []),
+          {
+            id: `dep-${Date.now()}-${item.id}`,
+            amount: alloc.allocated,
+            date: today,
+            note: note ? `Smart Split: ${note}` : 'Smart Split กระจายเงินออม',
+          }
+        ]
+      };
+    }));
+
+    allocations.forEach(alloc => {
+      addTransaction({
+        amount: alloc.allocated,
+        type: 'saving',
+        category: alloc.item.category,
+        date: today,
+        note: `Smart Split ออมเข้า ${alloc.item.name}${note ? ` (${note})` : ''}`,
+        wishItemId: alloc.item.id,
+      });
+    });
+
+    if (completedCount > 0) {
+      try {
+        confetti({ particleCount: 150, spread: 100, origin: { y: 0.5 } });
+      } catch {}
+
+      addNotification({
+        title: `🎉 พิชิตเป้าหมายสำเร็จ ${completedCount} รายการจาก Smart Split!`,
+        message: `ยินดีด้วย! คุณเก็บเงินครบ 100% สำหรับ ${completedNames.join(', ')} แล้ว`,
+        type: 'success',
+      });
+    } else {
+      addNotification({
+        title: `⚡ กระจายเงินออม ฿${totalAmount.toLocaleString()} สำเร็จ!`,
+        message: `เติมเงินเข้า ${distributedCount} เป้าหมายเรียบร้อยแล้ว`,
+        type: 'info',
+      });
+    }
+
+    return { distributedCount, completedCount };
   };
 
   const deleteTransaction = async (id: string) => {
@@ -941,6 +1240,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         theme,
         t,
         isSupabaseConnected: isSupabaseConfigured,
+        categoryBudgets,
+        recurringExpenses,
+        updateCategoryBudget,
+        addRecurringExpense,
+        updateRecurringExpense,
+        deleteRecurringExpense,
+        payRecurringExpense,
+        smartDepositSplit,
         setDeviceMode,
         setActiveTab,
         setLanguage,

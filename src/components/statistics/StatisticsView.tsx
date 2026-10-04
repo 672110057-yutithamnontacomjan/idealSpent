@@ -31,15 +31,14 @@ export const StatisticsView: React.FC = () => {
   const totalIncome = transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
   const totalSaved = wishItems.reduce((s, i) => s + i.savedAmount, 0);
 
-  // Savings growth trajectory data
-  const savingsTrendData = [
-    { date: '1 ก.พ.', savings: 12000, target: 45000 },
-    { date: '1 มี.ค.', savings: 28000, target: 70000 },
-    { date: '1 เม.ย.', savings: 46000, target: 95000 },
-    { date: '1 พ.ค.', savings: 68000, target: 110000 },
-    { date: '1 มิ.ย.', savings: 79000, target: 120000 },
-    { date: 'ปัจจุบัน', savings: totalSaved || 93000, target: wishItems.reduce((s, i) => s + i.price, 0) },
-  ];
+  // Savings growth trajectory data (Dynamic)
+  const savingsTrendData = React.useMemo(() => {
+    if (transactions.length === 0 && wishItems.length === 0) return [];
+    return [
+      { date: 'เริ่มต้น', savings: 0, target: wishItems.reduce((s, i) => s + i.price, 0) },
+      { date: 'ปัจจุบัน', savings: totalSaved, target: wishItems.reduce((s, i) => s + i.price, 0) },
+    ];
+  }, [transactions, wishItems, totalSaved]);
 
   // Category spending data
   const categoryExpenses: Record<string, number> = {};
@@ -153,32 +152,39 @@ export const StatisticsView: React.FC = () => {
           <span className="text-xs text-slate-400 font-medium">เปรียบเทียบเงินออมจริง vs เป้าหมาย</span>
         </div>
 
-        <div className="h-72 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={savingsTrendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-              <defs>
-                <linearGradient id="colorSavings" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#10b981" stopOpacity={0.4}/>
-                  <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
-                </linearGradient>
-                <linearGradient id="colorTarget" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.2}/>
-                  <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
-              <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-              <YAxis tick={{ fontSize: 10 }} />
-              <Tooltip 
-                formatter={(value: any) => [formatCurrency(Number(value) || 0, user?.currency), '']} 
-                contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
-              />
-              <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }} />
-              <Area type="monotone" dataKey="savings" name="เงินออมสะสม" stroke="#10b981" strokeWidth={3} fillOpacity={1} fill="url(#colorSavings)" />
-              <Area type="monotone" dataKey="target" name="มูลค่าเป้าหมายรวม" stroke="#3b82f6" strokeWidth={2} strokeDasharray="4 4" fillOpacity={1} fill="url(#colorTarget)" />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
+        {savingsTrendData.length === 0 ? (
+          <div className="h-72 w-full flex flex-col items-center justify-center text-slate-400">
+            <TrendingUp className="w-10 h-10 mb-2 opacity-20" />
+            <p className="text-xs">ยังไม่มีข้อมูลการออม</p>
+          </div>
+        ) : (
+          <div className="h-72 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={savingsTrendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="colorSavings" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.4}/>
+                    <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
+                  </linearGradient>
+                  <linearGradient id="colorTarget" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.2}/>
+                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
+                <XAxis dataKey="date" tick={{ fontSize: 11 }} />
+                <YAxis tick={{ fontSize: 10 }} />
+                <Tooltip 
+                  formatter={(value: any) => [formatCurrency(Number(value) || 0, user?.currency), '']} 
+                  contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
+                />
+                <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }} />
+                <Area type="monotone" dataKey="savings" name="เงินออมสะสม" stroke="#10b981" strokeWidth={3} fillOpacity={1} fill="url(#colorSavings)" />
+                <Area type="monotone" dataKey="target" name="มูลค่าเป้าหมายรวม" stroke="#3b82f6" strokeWidth={2} strokeDasharray="4 4" fillOpacity={1} fill="url(#colorTarget)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        )}
       </div>
 
       {/* Chart 2: Category Expense Ranking */}

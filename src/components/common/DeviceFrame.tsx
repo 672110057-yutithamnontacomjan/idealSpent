@@ -9,7 +9,14 @@ interface DeviceFrameProps {
 export const DeviceFrame: React.FC<DeviceFrameProps> = ({ children }) => {
   const { deviceMode } = useApp();
 
-  if (deviceMode === 'responsive') {
+  const isRealMobile = typeof window !== 'undefined' && (
+    !!(window as any).ReactNativeWebView ||
+    window.location.search.includes('app=true') ||
+    window.innerWidth <= 640 ||
+    /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
+  );
+
+  if (deviceMode === 'responsive' || isRealMobile) {
     return (
       <div className="w-full min-h-screen">
         {children}

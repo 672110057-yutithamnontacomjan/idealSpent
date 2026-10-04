@@ -14,10 +14,11 @@ import { GoalDetailModal } from './components/wishlist/GoalDetailModal';
 import { DepositModal } from './components/common/DepositModal';
 import { AddTransactionModal } from './components/finance/AddTransactionModal';
 import { AuthModal } from './components/auth/AuthModal';
+import { OnboardingModal } from './components/auth/OnboardingModal';
 import { WishItem } from './types';
 
 export const AppContent: React.FC = () => {
-  const { isAuthenticated, activeTab } = useApp();
+  const { isAuthenticated, activeTab, user } = useApp();
 
   // Modal States
   const [isAddWishOpen, setIsAddWishOpen] = useState(false);
@@ -30,6 +31,14 @@ export const AppContent: React.FC = () => {
     return (
       <DeviceFrame>
         <AuthModal />
+      </DeviceFrame>
+    );
+  }
+
+  if (user && user.monthlyIncome === 0) {
+    return (
+      <DeviceFrame>
+        <OnboardingModal />
       </DeviceFrame>
     );
   }

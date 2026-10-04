@@ -3,7 +3,7 @@ import { WishItem, Transaction, User, Category, Priority } from '../types';
 
 export const supabaseService = {
   // Auth
-  async signUp(email: string, password: string, name: string) {
+  async signUp(email: string, password: string, name: string, monthlyIncome: number = 0, monthlySavingsGoal: number = 0) {
     if (!supabase) return { error: { message: 'Supabase is not configured' } };
     const { data, error } = await supabase.auth.signUp({
       email,
@@ -17,32 +17,36 @@ export const supabaseService = {
       return { data, error };
     }
 
-    // Auto sign in to activate session in Supabase client immediately
-    const signInRes = await supabase.auth.signInWithPassword({ email, password });
-    const userObj = signInRes.data?.user || data.user;
+    const userObj = data.user;
 
+    // Fire background tasks without awaiting them to speed up UI response
     if (userObj) {
-      try {
-        // Upsert profile row safely
-        await supabase.from('profiles').upsert({
-          id: userObj.id,
-          name,
-          email,
-          avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(name)}`,
-          monthly_income: 45000,
-          monthly_savings_goal: 15000,
-          currency: 'THB',
-          language: 'th',
-        }, { onConflict: 'id' });
-      } catch (err) {
-        console.warn('Profile upsert warning:', err);
-      }
+      Promise.resolve().then(async () => {
+        try {
+          if (!supabase) return;
+          if (!data.session) {
+            await supabase.auth.signInWithPassword({ email, password });
+          }
+          await supabase.from('profiles').upsert({
+            id: userObj.id,
+            name,
+            email,
+            avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(name)}`,
+            monthly_income: monthlyIncome,
+            monthly_savings_goal: monthlySavingsGoal,
+            currency: 'THB',
+            language: 'th',
+          }, { onConflict: 'id' });
+        } catch (err) {
+          console.warn('Background profile upsert warning:', err);
+        }
+      });
     }
 
     return { 
       data: { 
         user: userObj, 
-        session: signInRes.data?.session || data.session 
+        session: data.session 
       }, 
       error: null 
     };

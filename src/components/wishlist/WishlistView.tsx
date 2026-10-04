@@ -14,6 +14,7 @@ import {
 import { useApp } from '../../context/AppContext';
 import { WishItem, Priority, Category } from '../../types';
 import { calculateRequiredSavings, formatCurrency } from '../../utils/calculations';
+import { SmartSplitModal } from './SmartSplitModal';
 
 interface WishlistViewProps {
   onOpenAdd: () => void;
@@ -31,6 +32,7 @@ export const WishlistView: React.FC<WishlistViewProps> = ({
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedPriority, setSelectedPriority] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'completed'>('all');
+  const [isSmartSplitOpen, setIsSmartSplitOpen] = useState(false);
 
   const filteredItems = wishItems.filter((item) => {
     const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -124,6 +126,16 @@ export const WishlistView: React.FC<WishlistViewProps> = ({
               </button>
             ))}
           </div>
+
+          {/* Smart Split Button */}
+          <button
+            onClick={() => setIsSmartSplitOpen(true)}
+            className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-emerald-500/25 transition-all active:scale-95"
+            title="กระจายเงินออมก้อนเดียวเข้าทุกเป้าหมาย"
+          >
+            <Sparkles className="w-4 h-4 text-amber-300" />
+            <span>Smart Split</span>
+          </button>
 
           {/* Add Goal Button */}
           <button
@@ -286,6 +298,11 @@ export const WishlistView: React.FC<WishlistViewProps> = ({
             );
           })}
         </div>
+      )}
+
+      {/* Smart Split Modal */}
+      {isSmartSplitOpen && (
+        <SmartSplitModal onClose={() => setIsSmartSplitOpen(false)} />
       )}
 
     </div>

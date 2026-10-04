@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "mobile": "cd mobile && npx expo start",
+    "mobile:tunnel": "cd mobile && npx expo start --tunnel"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.117.0",
@@ -20,6 +22,7 @@
     "react-dom": "^19.2.8",
     "recharts": "^3.10.1",
     "tailwind-merge": "^3.7.0",
+    "tesseract.js": "^7.0.0",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {

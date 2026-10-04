@@ -35,12 +35,16 @@
 * 🎯 คำนวณ **วันที่คาดว่าจะซื้อได้ (Estimated Completion Date)**
 * 🥳 มีเอฟเฟกต์ **Confetti Celebration** เมื่องานสำเร็จครบ 100%!
 
-### 5. Financial Tracking System (ระบบติดตามการเงิน)
+### 5. Financial Tracking & Budgeting System (ระบบติดตามการเงินและงบประมาณ)
 * 💵 บันทึก รายรับ (+), รายจ่าย (-), และ เงินออม (💰)
 * 🎯 เชื่อมโยงเงินออมเข้ากับรายการ Wishlist โดยตรง
 * 📈 แสดงยอดเงินคงเหลือ (Current Balance)
 * 🏷️ จัดหมวดหมู่ค่าใช้จ่าย: Food, Shopping, Travel, Entertainment, Bills, Salary, Investment ฯลฯ
 * 🔎 ค้นหาและกรองประวัติธุรกรรมตามประเภทและหมวดหมู่
+* 🎯 **Category Budgeting & Limit Alerts**: ตั้งงบประมาณรายหมวดหมู่ (เช่น อาหาร, ช้อปปิ้ง, บันเทิง) พร้อมหลอดสีแจ้งเตือนเมื่อใช้ใกล้เต็ม (80%+) หรือทะลุงบ (100%+)
+* 🧹 **Sweep Surplus to Wishlist**: กวาดเงินส่วนที่ประหยัดได้จากงบประมาณคงเหลือ โอนเข้าเป้าหมาย Wishlist ได้ในคลิกเดียว
+* 🔄 **Recurring Expenses & Subscription Tracker**: จัดการบิลและค่าสมาชิกรายเดือน (Netflix, Spotify, เน็ตบ้าน, ฟิตเนส) พร้อมตัวนับถอยหลังวันตัดรอบบิล และปุ่ม "บันทึกจ่ายแล้ว"
+* ⚡ **Smart Deposit Split**: กระจายเงินก้อนเข้าทุกเป้าหมายที่อยากได้พร้อมกันอย่างชาญฉลาด (ตาม Priority สัดส่วน 50/30/20, ตามความเร่งด่วน หรือหารเท่ากัน) พร้อมแสดงตัวอย่างแบบ Real-time และ Confetti เมื่องานสำเร็จ!
 
 ### 6. Dashboard (แดชบอร์ดสรุปภาพรวม)
 * 💳 บัตรสรุป ยอดคงเหลือ, รายรับเดือนนี้, รายจ่ายเดือนนี้, เงินออมรวม
@@ -83,3 +87,33 @@ npm run dev
 ```bash
 npm run build
 ```
+
+---
+
+## 📱 วิธีการรันบนมือถือด้วย Expo Go
+
+แอปพลิเคชันรองรับการรันเป็น Native Mobile App เต็มรูปแบบผ่าน **Expo Go** บน iOS และ Android:
+
+### ขั้นตอนที่ 1: รัน Web Server บนคอมพิวเตอร์
+เปิดเทอร์มินัลแรก แล้วสั่งรัน Vite Dev Server:
+```bash
+npm run dev
+```
+
+### ขั้นตอนที่ 2: รัน Expo Mobile App
+เปิดเทอร์มินัลที่สอง หรือดับเบิลคลิกไฟล์ `start-mobile.bat`:
+```bash
+npm run mobile
+# หรือ cd mobile && npx expo start
+```
+
+### ขั้นตอนที่ 3: สแกนเพื่อเปิดบนมือถือ
+1. ดาวน์โหลดแอป **Expo Go** จาก App Store (iOS) หรือ Google Play Store (Android)
+2. **Android:** เปิดแอป Expo Go แล้วเลือก **Scan QR Code** สแกน QR Code จากหน้าจอคอมพิวเตอร์
+3. **iOS:** เปิดแอป **Camera** ของเครื่อง iPhone สแกน QR Code แล้วกดเปิดใน Expo Go
+
+> 💡 **กรณีมือถือต่อ 4G/5G หรือคนละ Wi-Fi กับคอม:**  
+> สามารถใช้โหมด Tunnel โดยดับเบิลคลิก `start-mobile-tunnel.bat` หรือรัน:
+> ```bash
+> npm run mobile:tunnel
+> ```

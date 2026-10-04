@@ -101,6 +101,43 @@ export const translations = {
     incomeVsExpense: 'เปรียบเทียบรายรับ vs รายจ่าย',
     noTransactions: 'ยังไม่มีรายการธุรกรรม',
 
+    // Category Budgets
+    categoryBudgets: 'งบประมาณรายหมวดหมู่',
+    setBudget: 'ตั้งงบประมาณ',
+    editBudget: 'แก้ไขงบประมาณ',
+    monthlyBudgetLimit: 'งบประมาณรายเดือน',
+    totalBudgeted: 'งบประมาณรวมทั้งเดือน',
+    spentVsBudget: 'ใช้ไปแล้วเทียบงบ',
+    overBudgetWarning: 'เกินงบประมาณแล้ว!',
+    nearBudgetWarning: 'ใกล้เต็มงบประมาณแล้ว (80%+)',
+    remainingBudget: 'คงเหลืองบประมาณ',
+    sweepSavings: 'ย้ายเงินเหลือเข้างบออม Wishlist',
+    sweepSavingsDesc: 'นำเงินส่วนเกินที่ประหยัดได้ในงบ ไปเติมเข้าเป้าหมายในฝันของคุณ',
+
+    // Recurring & Subscriptions
+    recurringTitle: 'รายจ่ายประจำ & ค่าสมาชิก',
+    addSubscription: 'เพิ่มค่าบริการประจำ',
+    editSubscription: 'แก้ไขค่าบริการประจำ',
+    subscriptionName: 'ชื่อบริการ / บิลประจำ',
+    monthlySubscriptions: 'ภาระรายเดือนรวม',
+    billingDay: 'ตัดรอบทุกวันที่',
+    billingCycle: 'รอบการชำระ',
+    payNow: 'บันทึกชำระแล้ว',
+    statusActive: 'เปิดใช้งาน',
+    statusPaused: 'พักไว้ก่อน',
+    nextDue: 'รอบถัดไป',
+
+    // Smart Deposit Split
+    smartSplit: 'กระจายเงินออมอัจฉริยะ (Smart Split)',
+    smartSplitDesc: 'กระจายเงินก้อนเดียวเข้าเป้าหมายที่อยากได้ทั้งหมดแบบชาญฉลาด',
+    splitAmount: 'ยอดเงินที่ต้องการกระจายออม',
+    splitStrategy: 'วิธีกระจายเงิน',
+    strategyPriority: 'ตามความสำคัญ (High 50%, Med 30%, Low 20%)',
+    strategyUrgency: 'ตามความเร่งด่วน (เป้าหมายที่ใกล้ครบกำหนดก่อน)',
+    strategyEqual: 'เฉลี่ยเท่ากันทุกเป้าหมาย',
+    executeSplit: 'ยืนยันการกระจายเงินออม',
+    splitSuccess: 'กระจายเงินออมเข้าทุกเป้าหมายเรียบร้อยแล้ว!',
+
     // AI Advisor
     aiAdvisor: 'Smart AI Financial Advisor',
     aiSubtitle: 'ผู้ช่วยอัจฉริยะวิเคราะห์และวางแผนการเงินเฉพาะบุคคล',
@@ -252,6 +289,43 @@ export const translations = {
     transactionHistory: 'Transaction History',
     incomeVsExpense: 'Income vs Expense',
     noTransactions: 'No transactions yet',
+
+    // Category Budgets
+    categoryBudgets: 'Category Budgets',
+    setBudget: 'Set Budget',
+    editBudget: 'Edit Budget',
+    monthlyBudgetLimit: 'Monthly Budget Limit',
+    totalBudgeted: 'Total Budgeted This Month',
+    spentVsBudget: 'Spent vs Budget',
+    overBudgetWarning: 'Over Budget!',
+    nearBudgetWarning: 'Approaching Budget Limit (80%+)',
+    remainingBudget: 'Remaining Budget',
+    sweepSavings: 'Sweep Surplus to Wishlist',
+    sweepSavingsDesc: 'Transfer your unspent budget surplus directly into your dream wishlist goal.',
+
+    // Recurring & Subscriptions
+    recurringTitle: 'Recurring & Subscriptions',
+    addSubscription: 'Add Subscription',
+    editSubscription: 'Edit Subscription',
+    subscriptionName: 'Service / Subscription Name',
+    monthlySubscriptions: 'Total Monthly Subscriptions',
+    billingDay: 'Billing Day of Month',
+    billingCycle: 'Billing Cycle',
+    payNow: 'Mark as Paid',
+    statusActive: 'Active',
+    statusPaused: 'Paused',
+    nextDue: 'Next Due',
+
+    // Smart Deposit Split
+    smartSplit: 'Smart Deposit Split',
+    smartSplitDesc: 'Distribute a single deposit across all your wishlist goals intelligently.',
+    splitAmount: 'Amount to Distribute',
+    splitStrategy: 'Distribution Strategy',
+    strategyPriority: 'By Priority (High 50%, Med 30%, Low 20%)',
+    strategyUrgency: 'By Target Date Urgency (Closer deadline gets more)',
+    strategyEqual: 'Equal Split Across All Active Goals',
+    executeSplit: 'Confirm & Distribute',
+    splitSuccess: 'Distributed deposit across all goals successfully!',
 
     // AI Advisor
     aiAdvisor: 'Smart AI Financial Advisor',

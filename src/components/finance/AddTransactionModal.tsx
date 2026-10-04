@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { X, PlusCircle, ArrowDownLeft, ArrowUpRight, PiggyBank } from 'lucide-react';
+import { X, PlusCircle, ArrowDownLeft, ArrowUpRight, PiggyBank, ScanLine, Loader2 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { TransactionType, Category } from '../../types';
+import { extractSlipData } from '../../utils/slipOcr';
 
 interface AddTransactionModalProps {
   onClose: () => void;
@@ -30,6 +31,35 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({ onClos
   const [date, setDate] = useState<string>(new Date().toISOString().split('T')[0]);
   const [note, setNote] = useState<string>('');
   const [wishItemId, setWishItemId] = useState<string>('');
+  const [isScanning, setIsScanning] = useState(false);
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files.length > 0) {
+      const file = e.target.files[0];
+      setIsScanning(true);
+      try {
+        const result = await extractSlipData(file);
+        if (result.success) {
+          if (result.amount) {
+            setAmount(result.amount);
+          }
+          if (result.note) {
+            setNote(prev => prev ? `${prev} | ${result.note}` : result.note);
+          }
+          // Default to expense when scanning a slip
+          setType('expense');
+        } else {
+          alert('ไม่สามารถอ่านข้อมูลจากสลิปได้ กรุณากรอกข้อมูลเอง');
+        }
+      } catch (err) {
+        console.error(err);
+        alert('เกิดข้อผิดพลาดในการอ่านสลิป');
+      } finally {
+        setIsScanning(false);
+        e.target.value = '';
+      }
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,6 +105,23 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({ onClos
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           
+          {/* Slip Scanner */}
+          <div className="bg-emerald-50 dark:bg-emerald-900/20 p-4 rounded-2xl border border-emerald-100 dark:border-emerald-800/30 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-800/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                {isScanning ? <Loader2 className="w-5 h-5 animate-spin" /> : <ScanLine className="w-5 h-5" />}
+              </div>
+              <div>
+                <p className="text-sm font-bold text-slate-800 dark:text-slate-100">สแกนจากสลิปโอนเงิน</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">ดึงจำนวนเงินอัตโนมัติด้วย AI OCR</p>
+              </div>
+            </div>
+            <label className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${isScanning ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-md active:scale-95'}`}>
+              {isScanning ? 'กำลังสแกน...' : 'เลือกรูปภาพ'}
+              <input type="file" accept="image/*" className="hidden" onChange={handleFileChange} disabled={isScanning} />
+            </label>
+          </div>
+
           {/* Type Selector (Expense, Income, Saving) */}
           <div className="grid grid-cols-3 gap-2 p-1.5 bg-slate-100 dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700">
             <button

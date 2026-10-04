@@ -12,7 +12,8 @@ import {
   Flame, 
   Clock,
   ChevronRight,
-  Bot
+  Bot,
+  BarChart3
 } from 'lucide-react';
 import { 
   ResponsiveContainer, 
@@ -96,12 +97,26 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     color: CATEGORY_COLORS[cat] || '#94a3b8',
   }));
 
-  // Cashflow Comparison Bar Chart Data (Monthly summary mock + dynamic)
-  const cashflowData = [
-    { month: 'ก.ค.', income: 42000, expense: 26000, savings: 12000 },
-    { month: 'ส.ค.', income: 45000, expense: 28500, savings: 14000 },
-    { month: 'ก.ย. (ปัจจุบัน)', income: totalIncome || 45000, expense: totalExpense || 21400, savings: totalSavings > 0 ? 15000 : 8000 },
-  ];
+  // Cashflow Comparison Bar Chart Data (Dynamic)
+  const cashflowData = React.useMemo(() => {
+    if (transactions.length === 0) return [];
+    const monthly: Record<string, { income: number; expense: number; savings: number }> = {};
+    
+    transactions.forEach(t => {
+      const m = t.date.substring(0, 7); // YYYY-MM
+      if (!monthly[m]) monthly[m] = { income: 0, expense: 0, savings: 0 };
+      if (t.type === 'income') monthly[m].income += t.amount;
+      if (t.type === 'expense') monthly[m].expense += t.amount;
+      if (t.type === 'saving') monthly[m].savings += t.amount;
+    });
+
+    return Object.keys(monthly).sort().map(k => ({
+      month: k,
+      income: monthly[k].income,
+      expense: monthly[k].expense,
+      savings: monthly[k].savings
+    })).slice(-3);
+  }, [transactions]);
 
   return (
     <div className="space-y-6 pb-20 md:pb-8 animate-in fade-in duration-200">
@@ -217,6 +232,63 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       )}
 
+      {/* Level 1 Feature Highlights: Budgets, Subscriptions & Smart Split */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div 
+          onClick={() => setActiveTab('finance')}
+          className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-indigo-400 dark:hover:border-indigo-600 transition-all cursor-pointer flex items-center gap-3.5 group"
+        >
+          <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-lg shrink-0 group-hover:scale-105 transition-transform">
+            🎯
+          </div>
+          <div className="min-w-0 flex-1">
+            <h4 className="font-extrabold text-xs text-slate-800 dark:text-slate-100 truncate">
+              {t.categoryBudgets}
+            </h4>
+            <p className="text-[11px] text-slate-400 truncate">
+              คุมงบไม่ให้เกิน & กวาดเงินเหลือ
+            </p>
+          </div>
+          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 transition-colors" />
+        </div>
+
+        <div 
+          onClick={() => setActiveTab('finance')}
+          className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-purple-400 dark:hover:border-purple-600 transition-all cursor-pointer flex items-center gap-3.5 group"
+        >
+          <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center text-lg shrink-0 group-hover:scale-105 transition-transform">
+            🔄
+          </div>
+          <div className="min-w-0 flex-1">
+            <h4 className="font-extrabold text-xs text-slate-800 dark:text-slate-100 truncate">
+              {t.recurringTitle}
+            </h4>
+            <p className="text-[11px] text-slate-400 truncate">
+              เตือนวันตัดรอบบิล & Subscriptions
+            </p>
+          </div>
+          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-purple-600 transition-colors" />
+        </div>
+
+        <div 
+          onClick={() => setActiveTab('wishlist')}
+          className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-emerald-400 dark:hover:border-emerald-600 transition-all cursor-pointer flex items-center gap-3.5 group"
+        >
+          <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg shrink-0 group-hover:scale-105 transition-transform">
+            ⚡
+          </div>
+          <div className="min-w-0 flex-1">
+            <h4 className="font-extrabold text-xs text-slate-800 dark:text-slate-100 truncate">
+              {t.smartSplit}
+            </h4>
+            <p className="text-[11px] text-slate-400 truncate">
+              กระจายเงินก้อนเข้าทุกเป้าหมาย
+            </p>
+          </div>
+          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 transition-colors" />
+        </div>
+      </div>
+
       {/* Goals Near Completion Section */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
@@ -311,23 +383,30 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <span className="text-xs text-slate-400 font-medium">3 เดือนย้อนหลัง</span>
           </div>
 
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={cashflowData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
-                <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 10 }} />
-                <Tooltip 
-                  formatter={(value: any) => [formatCurrency(Number(value) || 0, user?.currency), '']} 
-                  contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
-                />
-                <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }} />
-                <Bar dataKey="income" name="รายรับ" fill="#10b981" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="expense" name="รายจ่าย" fill="#f43f5e" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="savings" name="เงินออม" fill="#3b82f6" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+          {cashflowData.length === 0 ? (
+            <div className="h-64 w-full flex flex-col items-center justify-center text-slate-400">
+              <BarChart3 className="w-10 h-10 mb-2 opacity-20" />
+              <p className="text-xs">ยังไม่มีข้อมูลกระแสเงินสด</p>
+            </div>
+          ) : (
+            <div className="h-64 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={cashflowData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
+                  <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 10 }} />
+                  <Tooltip 
+                    formatter={(value: any) => [formatCurrency(Number(value) || 0, user?.currency), '']} 
+                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }} />
+                  <Bar dataKey="income" name="รายรับ" fill="#10b981" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="expense" name="รายจ่าย" fill="#f43f5e" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="savings" name="เงินออม" fill="#3b82f6" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
         </div>
 
         {/* Chart 2: Category Expense Breakdown */}

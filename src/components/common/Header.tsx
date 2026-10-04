@@ -99,6 +99,13 @@ export const Header: React.FC<HeaderProps> = ({ onOpenAddWish, onOpenAddTransact
                   <span className="text-base">💸</span>
                   <span>{t.recordTransaction}</span>
                 </button>
+                <button
+                  onClick={() => setActiveTab('wishlist')}
+                  className="w-full px-4 py-2.5 text-left text-sm text-slate-700 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-teal-950/50 hover:text-teal-600 dark:hover:text-teal-400 flex items-center gap-2 border-t border-slate-100 dark:border-slate-700/60"
+                >
+                  <span className="text-base">⚡</span>
+                  <span>{t.smartSplit}</span>
+                </button>
               </div>
             )}
           </div>
