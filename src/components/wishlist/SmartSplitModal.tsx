@@ -20,7 +20,7 @@ interface SmartSplitModalProps {
 }
 
 export const SmartSplitModal: React.FC<SmartSplitModalProps> = ({ onClose }) => {
-  const { wishItems, smartDepositSplit, user, t } = useApp();
+  const { wishItems, smartDepositSplit, user, t, transactions } = useApp();
 
   const [amountStr, setAmountStr] = useState<string>('5000');
   const [strategy, setStrategy] = useState<'priority' | 'urgency' | 'equal'>('priority');
@@ -84,6 +84,16 @@ export const SmartSplitModal: React.FC<SmartSplitModalProps> = ({ onClose }) => 
   const handleExecute = (e: React.FormEvent) => {
     e.preventDefault();
     if (totalAmount <= 0 || activeWishItems.length === 0) return;
+
+    const totalIncome = transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+    const totalExpense = transactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+    const totalSaving = transactions.filter(t => t.type === 'saving').reduce((sum, t) => sum + t.amount, 0);
+    const availableBalance = totalIncome - totalExpense - totalSaving;
+
+    if (totalAmount > availableBalance) {
+      alert(`ยอดเงินคงเหลือไม่เพียงพอ (คงเหลือ ${formatCurrency(availableBalance, user?.currency)})`);
+      return;
+    }
 
     smartDepositSplit(totalAmount, strategy, note.trim() || undefined);
     onClose();

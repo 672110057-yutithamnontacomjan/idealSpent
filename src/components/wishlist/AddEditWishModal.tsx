@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Image as ImageIcon, Upload, Target, Calendar, Tag, AlertCircle } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { WishItem, Priority, Category } from '../../types';
+import { formatCurrency } from '../../utils/calculations';
 
 interface AddEditWishModalProps {
   item?: WishItem | null;
@@ -32,7 +33,7 @@ const CATEGORIES: Category[] = [
 ];
 
 export const AddEditWishModal: React.FC<AddEditWishModalProps> = ({ item, onClose }) => {
-  const { addWishItem, editWishItem, t, user } = useApp();
+  const { addWishItem, editWishItem, t, user, transactions } = useApp();
 
   const [name, setName] = useState(item?.name || '');
   const [category, setCategory] = useState<Category>(item?.category || 'Electronics');
@@ -83,6 +84,19 @@ export const AddEditWishModal: React.FC<AddEditWishModalProps> = ({ item, onClos
       });
     } else {
       const initDep = typeof initialDeposit === 'number' ? initialDeposit : parseFloat(initialDeposit) || 0;
+      
+      if (initDep > 0) {
+        const totalIncome = transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+        const totalExpense = transactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+        const totalSaving = transactions.filter(t => t.type === 'saving').reduce((sum, t) => sum + t.amount, 0);
+        const availableBalance = totalIncome - totalExpense - totalSaving;
+
+        if (initDep > availableBalance) {
+          alert(`ยอดเงินคงเหลือไม่เพียงพอ (คงเหลือ ${formatCurrency(availableBalance, user?.currency)})`);
+          return;
+        }
+      }
+
       addWishItem({
         name: name.trim(),
         category,

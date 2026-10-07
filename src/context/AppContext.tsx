@@ -63,6 +63,7 @@ interface AppContextType {
   
   // Finance
   addTransaction: (tx: Omit<Transaction, 'id' | 'userId'>) => void;
+  editTransaction: (id: string, tx: Partial<Omit<Transaction, 'id' | 'userId'>>) => void;
   deleteTransaction: (id: string) => void;
   
   // Notifications
@@ -926,6 +927,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
+  const editTransaction = (id: string, txData: Partial<Omit<Transaction, 'id' | 'userId'>>) => {
+    setTransactions(prev => prev.map(t => t.id === id ? { ...t, ...txData } : t));
+  };
+
   const updateCategoryBudget = (category: Category, monthlyLimit: number) => {
     setCategoryBudgets(prev => {
       const exists = prev.some(b => b.category === category);
@@ -1264,6 +1269,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         deleteWishItem,
         depositToWishItem,
         addTransaction,
+        editTransaction,
         deleteTransaction,
         markNotificationAsRead,
         clearNotifications,

@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { X, PlusCircle, ArrowDownLeft, ArrowUpRight, PiggyBank, ScanLine, Loader2 } from 'lucide-react';
+import { X, PlusCircle, ArrowDownLeft, ArrowUpRight, PiggyBank, ScanLine, Loader2, Pencil } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { TransactionType, Category } from '../../types';
+import { Transaction, TransactionType, Category } from '../../types';
 import { extractSlipData } from '../../utils/slipOcr';
 
 interface AddTransactionModalProps {
   onClose: () => void;
+  transaction?: Transaction; // ถ้ามี = edit mode
 }
 
 const CATEGORIES: Category[] = [
@@ -22,15 +23,16 @@ const CATEGORIES: Category[] = [
   'Other',
 ];
 
-export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({ onClose }) => {
-  const { addTransaction, user, wishItems, t } = useApp();
+export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({ onClose, transaction }) => {
+  const { addTransaction, editTransaction, user, wishItems, t } = useApp();
+  const isEditMode = !!transaction;
 
-  const [type, setType] = useState<TransactionType>('expense');
-  const [amount, setAmount] = useState<number | ''>('');
-  const [category, setCategory] = useState<Category>('Food');
-  const [date, setDate] = useState<string>(new Date().toISOString().split('T')[0]);
-  const [note, setNote] = useState<string>('');
-  const [wishItemId, setWishItemId] = useState<string>('');
+  const [type, setType] = useState<TransactionType>(transaction?.type || 'expense');
+  const [amount, setAmount] = useState<number | ''>(transaction?.amount || '');
+  const [category, setCategory] = useState<Category>(transaction?.category || 'Food');
+  const [date, setDate] = useState<string>(transaction?.date || new Date().toISOString().split('T')[0]);
+  const [note, setNote] = useState<string>(transaction?.note || '');
+  const [wishItemId, setWishItemId] = useState<string>(transaction?.wishItemId || '');
   const [isScanning, setIsScanning] = useState(false);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -66,14 +68,25 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({ onClos
     const num = typeof amount === 'number' ? amount : parseFloat(amount);
     if (!num || num <= 0) return;
 
-    addTransaction({
-      amount: num,
-      type,
-      category,
-      date,
-      note: note.trim(),
-      wishItemId: type === 'saving' && wishItemId ? wishItemId : undefined,
-    });
+    if (isEditMode && transaction) {
+      editTransaction(transaction.id, {
+        amount: num,
+        type,
+        category,
+        date,
+        note: note.trim(),
+        wishItemId: type === 'saving' && wishItemId ? wishItemId : undefined,
+      });
+    } else {
+      addTransaction({
+        amount: num,
+        type,
+        category,
+        date,
+        note: note.trim(),
+        wishItemId: type === 'saving' && wishItemId ? wishItemId : undefined,
+      });
+    }
 
     onClose();
   };
@@ -88,10 +101,10 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({ onClos
         <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center">
-              <PlusCircle className="w-5 h-5" />
+              {isEditMode ? <Pencil className="w-5 h-5" /> : <PlusCircle className="w-5 h-5" />}
             </div>
             <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100">
-              {t.recordTransaction}
+              {isEditMode ? 'แก้ไขรายการ' : t.recordTransaction}
             </h3>
           </div>
           <button
@@ -122,8 +135,8 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({ onClos
             </label>
           </div>
 
-          {/* Type Selector (Expense, Income, Saving) */}
-          <div className="grid grid-cols-3 gap-2 p-1.5 bg-slate-100 dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700">
+          {/* Type Selector (Expense, Income) */}
+          <div className="grid grid-cols-2 gap-2 p-1.5 bg-slate-100 dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700">
             <button
               type="button"
               onClick={() => { setType('expense'); setCategory('Food'); }}
@@ -148,19 +161,6 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({ onClos
             >
               <ArrowDownLeft className="w-3.5 h-3.5" />
               <span>{t.typeIncome}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => { setType('saving'); setCategory('Electronics'); }}
-              className={`py-2 px-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 ${
-                type === 'saving'
-                  ? 'bg-blue-500 text-white shadow-md'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
-              }`}
-            >
-              <PiggyBank className="w-3.5 h-3.5" />
-              <span>{t.typeSaving}</span>
             </button>
           </div>
 
@@ -262,7 +262,7 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({ onClos
               type="submit"
               className="flex-1 py-3 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-lg shadow-emerald-500/30 transition-all active:scale-95"
             >
-              {t.save}
+              {isEditMode ? 'บันทึกการแก้ไข' : t.save}
             </button>
           </div>
         </form>

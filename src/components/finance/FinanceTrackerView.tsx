@@ -14,13 +14,15 @@ import {
   Filter,
   PieChart,
   RefreshCw,
-  Sparkles
+  Sparkles,
+  Pencil
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Transaction, TransactionType, Category } from '../../types';
 import { formatCurrency } from '../../utils/calculations';
 import { CategoryBudgetsCard } from './CategoryBudgetsCard';
 import { RecurringExpensesCard } from './RecurringExpensesCard';
+import { AddTransactionModal } from './AddTransactionModal';
 
 interface FinanceTrackerViewProps {
   onOpenAddTransaction: () => void;
@@ -41,8 +43,17 @@ export const FinanceTrackerView: React.FC<FinanceTrackerViewProps> = ({ onOpenAd
   const [filterType, setFilterType] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
+  // Default เดือนปัจจุบัน เช่น '2026-10'
+  const currentMonth = new Date().toISOString().substring(0, 7);
+  const [selectedMonth, setSelectedMonth] = useState<string>(currentMonth);
 
-  const filteredTransactions = transactions.filter((tx) => {
+  // รายการเฉพาะเดือนที่เลือก
+  const monthlyTransactions = selectedMonth === 'all'
+    ? transactions
+    : transactions.filter(tx => tx.date.startsWith(selectedMonth));
+
+  const filteredTransactions = monthlyTransactions.filter((tx) => {
     const matchesType = filterType === 'all' || tx.type === filterType;
     const matchesCategory = selectedCategory === 'all' || tx.category === selectedCategory;
     const matchesSearch = (tx.note && tx.note.toLowerCase().includes(searchQuery.toLowerCase())) ||
@@ -52,10 +63,17 @@ export const FinanceTrackerView: React.FC<FinanceTrackerViewProps> = ({ onOpenAd
     return matchesType && matchesCategory && matchesSearch;
   });
 
-  const totalIncome = transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
-  const totalExpense = transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
-  const totalSavings = transactions.filter(t => t.type === 'saving').reduce((s, t) => s + t.amount, 0);
-  const balance = totalIncome - totalExpense;
+  // เมตริกคำนวณจากเดือนที่เลือก
+  const totalIncome = monthlyTransactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+  const totalExpense = monthlyTransactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+  const totalSavings = monthlyTransactions.filter(t => t.type === 'saving').reduce((s, t) => s + t.amount, 0);
+  // Balance = รายรับ - รายจ่าย - เงินออม (เงินออมก็คือเงินที่จ่ายออกจากกระเป๋าจริงๆ)
+  const balance = totalIncome - totalExpense - totalSavings;
+
+  // หาเดือนทั้งหมดที่มีข้อมูล สำหรับ dropdown
+  const availableMonths = Array.from(
+    new Set(transactions.map(tx => tx.date.substring(0, 7)))
+  ).sort().reverse();
 
   const getCategoryIcon = (cat: Category) => {
     switch (cat) {
@@ -199,6 +217,20 @@ export const FinanceTrackerView: React.FC<FinanceTrackerViewProps> = ({ onOpenAd
               />
             </div>
 
+            {/* Month Filter Dropdown */}
+            <select
+              value={selectedMonth}
+              onChange={(e) => setSelectedMonth(e.target.value)}
+              className="px-3 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs font-semibold focus:ring-2 focus:ring-blue-500 outline-none shadow-sm shrink-0"
+            >
+              <option value="all">📅 ทุกเดือน</option>
+              {availableMonths.map(month => (
+                <option key={month} value={month}>
+                  {new Date(month + '-01').toLocaleDateString('th-TH', { year: 'numeric', month: 'long' })}
+                </option>
+              ))}
+            </select>
+
             {/* Type Filter Buttons */}
             <div className="flex items-center gap-2 overflow-x-auto pb-1">
               <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl border border-slate-200 dark:border-slate-700 shrink-0">
@@ -278,8 +310,8 @@ export const FinanceTrackerView: React.FC<FinanceTrackerViewProps> = ({ onOpenAd
                         </div>
                       </div>
 
-                      {/* Right: Amount & Delete button */}
-                      <div className="flex items-center gap-3 shrink-0">
+                      {/* Right: Amount, Edit & Delete buttons */}
+                      <div className="flex items-center gap-2 shrink-0">
                         <div className="text-right">
                           <p className={`text-base sm:text-lg font-black ${
                             tx.type === 'income'
@@ -296,13 +328,22 @@ export const FinanceTrackerView: React.FC<FinanceTrackerViewProps> = ({ onOpenAd
                           </span>
                         </div>
 
-                        <button
-                          onClick={() => deleteTransaction(tx.id)}
-                          className="opacity-0 group-hover:opacity-100 p-2 rounded-xl text-slate-300 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-all"
-                          title="ลบรายการนี้"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        <div className="flex items-center gap-1">
+                          <button
+                            onClick={() => setEditingTransaction(tx)}
+                            className="opacity-0 group-hover:opacity-100 p-2 rounded-xl text-slate-300 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-all"
+                            title="แก้ไขรายการนี้"
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => deleteTransaction(tx.id)}
+                            className="opacity-0 group-hover:opacity-100 p-2 rounded-xl text-slate-300 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-all"
+                            title="ลบรายการนี้"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
                       </div>
                     </div>
                   );
@@ -321,6 +362,14 @@ export const FinanceTrackerView: React.FC<FinanceTrackerViewProps> = ({ onOpenAd
       {/* View 3: Recurring Expenses & Subscriptions */}
       {activeSubTab === 'subscriptions' && (
         <RecurringExpensesCard />
+      )}
+
+      {/* Edit Transaction Modal */}
+      {editingTransaction && (
+        <AddTransactionModal
+          transaction={editingTransaction}
+          onClose={() => setEditingTransaction(null)}
+        />
       )}
 
     </div>

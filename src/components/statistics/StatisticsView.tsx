@@ -31,14 +31,49 @@ export const StatisticsView: React.FC = () => {
   const totalIncome = transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
   const totalSaved = wishItems.reduce((s, i) => s + i.savedAmount, 0);
 
-  // Savings growth trajectory data (Dynamic)
+  // Savings growth trajectory data — Monthly cumulative ตามจริง
   const savingsTrendData = React.useMemo(() => {
-    if (transactions.length === 0 && wishItems.length === 0) return [];
-    return [
-      { date: 'เริ่มต้น', savings: 0, target: wishItems.reduce((s, i) => s + i.price, 0) },
-      { date: 'ปัจจุบัน', savings: totalSaved, target: wishItems.reduce((s, i) => s + i.price, 0) },
-    ];
-  }, [transactions, wishItems, totalSaved]);
+    // รวม saving transactions และ deposits จาก wishItems
+    const savingEvents: { date: string; amount: number }[] = [];
+
+    // จาก transactions ประเภท saving
+    transactions
+      .filter(t => t.type === 'saving')
+      .forEach(t => savingEvents.push({ date: t.date, amount: t.amount }));
+
+    // จาก deposits ใน wishItems (กันซ้ำ กรณีไม่มี transaction ตรง)
+    wishItems.forEach(item => {
+      (item.deposits || []).forEach(d => {
+        const alreadyCounted = transactions.some(
+          t => t.type === 'saving' && t.wishItemId === item.id && t.date === d.date && t.amount === d.amount
+        );
+        if (!alreadyCounted) {
+          savingEvents.push({ date: d.date, amount: d.amount });
+        }
+      });
+    });
+
+    if (savingEvents.length === 0) return [];
+
+    // จัดกลุ่มตามเดือน YYYY-MM
+    const byMonth: Record<string, number> = {};
+    savingEvents.forEach(ev => {
+      const month = ev.date.substring(0, 7);
+      byMonth[month] = (byMonth[month] || 0) + ev.amount;
+    });
+
+    // เรียงตามเดือน แล้วสะสม cumulative
+    const months = Object.keys(byMonth).sort();
+    let cumulative = 0;
+    return months.map(month => {
+      cumulative += byMonth[month];
+      return {
+        date: month,
+        savings: cumulative,
+        target: wishItems.reduce((s, i) => s + i.price, 0),
+      };
+    });
+  }, [transactions, wishItems]);
 
   // Category spending data
   const categoryExpenses: Record<string, number> = {};

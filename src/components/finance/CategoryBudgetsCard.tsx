@@ -70,6 +70,17 @@ export const CategoryBudgetsCard: React.FC<CategoryBudgetsCardProps> = () => {
 
   const handleExecuteSweep = () => {
     if (!sweepTargetWishId || totalSurplus <= 0) return;
+
+    const totalIncome = transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+    const totalExpense = transactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+    const totalSaving = transactions.filter(t => t.type === 'saving').reduce((sum, t) => sum + t.amount, 0);
+    const availableBalance = totalIncome - totalExpense - totalSaving;
+
+    if (totalSurplus > availableBalance) {
+      alert(`ยอดเงินคงเหลือไม่เพียงพอ (คงเหลือ ${formatCurrency(availableBalance, user?.currency)})`);
+      return;
+    }
+
     depositToWishItem(sweepTargetWishId, totalSurplus, 'ย้ายเงินเหลือจากงบประมาณประจำเดือน');
     setIsSweepOpen(false);
   };

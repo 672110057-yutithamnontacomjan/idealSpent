@@ -10,7 +10,7 @@ interface DepositModalProps {
 }
 
 export const DepositModal: React.FC<DepositModalProps> = ({ item, onClose }) => {
-  const { depositToWishItem, user, t } = useApp();
+  const { depositToWishItem, user, t, transactions } = useApp();
   const [amount, setAmount] = useState<number | ''>('');
   const [note, setNote] = useState<string>('');
 
@@ -26,6 +26,16 @@ export const DepositModal: React.FC<DepositModalProps> = ({ item, onClose }) => 
     e.preventDefault();
     const num = typeof amount === 'number' ? amount : parseFloat(amount);
     if (!num || num <= 0) return;
+
+    const totalIncome = transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+    const totalExpense = transactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+    const totalSaving = transactions.filter(t => t.type === 'saving').reduce((sum, t) => sum + t.amount, 0);
+    const availableBalance = totalIncome - totalExpense - totalSaving;
+
+    if (num > availableBalance) {
+      alert(`ยอดเงินคงเหลือไม่เพียงพอ (คงเหลือ ${formatCurrency(availableBalance, user?.currency)})`);
+      return;
+    }
 
     depositToWishItem(item.id, num, note);
     onClose();
