@@ -96,7 +96,7 @@ export const AppContent: React.FC = () => {
         />
 
         {/* Main Content Area */}
-        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-28 md:pb-6">
           {activeTab === 'dashboard' && (
             <DashboardView
               onOpenAddWish={() => setIsAddWishOpen(true)}

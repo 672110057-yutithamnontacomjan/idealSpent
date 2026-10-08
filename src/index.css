@@ -88,3 +88,11 @@ body {
 .animate-pulse-subtle {
   animation: pulse-subtle 3s ease-in-out infinite;
 }
+
+/* Safe Area Insets for Mobile */
+.pb-safe {
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}

@@ -173,14 +173,6 @@ export default function App() {
             )}
           />
 
-          {/* ปุ่ม ⚙️ สำหรับเปลี่ยน URL */}
-          <TouchableOpacity
-            style={styles.floatingSettingsBtn}
-            onPress={() => setShowConfigModal(true)}
-            activeOpacity={0.8}
-          >
-            <Text style={styles.floatingBtnText}>⚙️</Text>
-          </TouchableOpacity>
         </View>
       )}
 
