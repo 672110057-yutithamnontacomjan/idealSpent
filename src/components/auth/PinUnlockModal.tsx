@@ -11,7 +11,7 @@ export const PinUnlockModal: React.FC<PinUnlockModalProps> = ({ onUnlock }) => {
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
 
-  const savedPin = user?.pin;
+  const savedPin = user?.pin || localStorage.getItem(`wishplan_pin_${user?.id}`);
 
   const handlePinInput = (num: string) => {
     setError('');

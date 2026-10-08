@@ -31,6 +31,9 @@ export const PinSetupModal: React.FC<PinSetupModalProps> = ({ onComplete }) => {
           if (pin === newConfirmPin) {
             // Save PIN
             updateUser({ pin });
+            if (user?.id) {
+              localStorage.setItem(`wishplan_pin_${user.id}`, pin);
+            }
             setTimeout(() => onComplete(), 300);
           } else {
             setError('PIN ไม่ตรงกัน กรุณาลองใหม่');

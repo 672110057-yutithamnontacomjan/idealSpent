@@ -35,7 +35,7 @@ export const AppContent: React.FC = () => {
 
   useEffect(() => {
     if (user) {
-      const savedPin = user.pin;
+      const savedPin = user.pin || localStorage.getItem(`wishplan_pin_${user.id}`);
       if (!savedPin) {
         setNeedsPinSetup(true);
         setIsAppUnlocked(false);
