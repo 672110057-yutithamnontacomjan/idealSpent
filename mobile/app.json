@@ -16,6 +16,9 @@
       },
       "package": "com.monz2315.wishplanmobile"
     },
+    "androidNavigationBar": {
+      "visible": "sticky-immersive"
+    },
     "plugins": [
       "expo-asset",
       "expo-status-bar"

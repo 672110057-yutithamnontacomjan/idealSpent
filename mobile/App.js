@@ -251,25 +251,7 @@ const styles = StyleSheet.create({
     color: '#94a3b8',
     fontSize: 12,
   },
-  floatingSettingsBtn: {
-    position: 'absolute',
-    bottom: 24,
-    right: 18,
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: 'rgba(15, 23, 42, 0.65)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 5,
-    elevation: 8,
-  },
-  floatingBtnText: {
-    fontSize: 20,
-  },
+
   errorContainer: {
     flex: 1,
     backgroundColor: '#ffffff',
