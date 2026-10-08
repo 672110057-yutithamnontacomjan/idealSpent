@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Sparkles, Plus, Wallet, ArrowRight } from 'lucide-react';
+import { X, Sparkles, Wallet, ArrowRight } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { WishItem } from '../../types';
 import { formatCurrency } from '../../utils/calculations';

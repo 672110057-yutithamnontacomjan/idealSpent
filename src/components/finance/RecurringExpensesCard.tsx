@@ -3,14 +3,14 @@ import {
   RefreshCw, 
   Plus, 
   CheckCircle2, 
-  Calendar, 
+  
   Clock, 
   Trash2, 
   Edit3, 
   PauseCircle, 
   PlayCircle,
-  CreditCard,
-  DollarSign
+  
+  
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { RecurringExpense, Category } from '../../types';

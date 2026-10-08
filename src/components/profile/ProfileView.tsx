@@ -1,20 +1,20 @@
 import React, { useState } from 'react';
 import { 
-  User as UserIcon, 
-  Mail, 
-  DollarSign, 
-  Target, 
-  Globe, 
+  User as 
+  
+  
+  
+  
   Moon, 
   Sun, 
-  Bell, 
+  
   Download, 
   Upload, 
   RotateCcw, 
   LogOut, 
   CheckCircle2, 
   ShieldCheck,
-  Sparkles
+  
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { User } from '../../types';

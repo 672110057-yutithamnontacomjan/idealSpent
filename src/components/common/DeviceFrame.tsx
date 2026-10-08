@@ -1,5 +1,5 @@
 import React from 'react';
-import { Smartphone, Wifi, Battery, Signal } from 'lucide-react';
+import { Wifi, Battery, Signal } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
 interface DeviceFrameProps {

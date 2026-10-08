@@ -1,4 +1,4 @@
-import { supabase, isSupabaseConfigured } from './supabase';
+import { supabase, } from './supabase';
 import { WishItem, Transaction, User, Category, Priority } from '../types';
 
 export const supabaseService = {

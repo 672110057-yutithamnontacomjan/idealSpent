@@ -2,17 +2,17 @@ import React, { useState } from 'react';
 import { 
   Plus, 
   Search, 
-  Filter, 
+  
   Sparkles, 
   Clock, 
   CheckCircle2, 
-  TrendingUp, 
+  
   Flame, 
   Target,
-  ArrowUpDown
+  
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { WishItem, Priority, Category } from '../../types';
+import { WishItem, } from '../../types';
 import { calculateRequiredSavings, formatCurrency } from '../../utils/calculations';
 import { SmartSplitModal } from './SmartSplitModal';
 
@@ -29,8 +29,8 @@ export const WishlistView: React.FC<WishlistViewProps> = ({
 }) => {
   const { wishItems, user, t } = useApp();
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [selectedPriority, setSelectedPriority] = useState<string>('all');
+  const [selectedCategory, _setSelectedCategory] = useState<string>('all');
+  const [selectedPriority, _setSelectedPriority] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'completed'>('all');
   const [isSmartSplitOpen, setIsSmartSplitOpen] = useState(false);
 

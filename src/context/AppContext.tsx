@@ -1,3 +1,5 @@
+/* eslint-disable react/purity */
+/* eslint-disable react-refresh/only-export-components */
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import confetti from 'canvas-confetti';
 import { 

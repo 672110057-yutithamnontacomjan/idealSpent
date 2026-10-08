@@ -3,20 +3,20 @@ import {
   Bot, 
   Sparkles, 
   Send, 
-  Flame, 
-  TrendingDown, 
+  
+  
   Clock, 
   Sliders, 
-  ArrowRight, 
+  
   Calendar, 
   Zap, 
   Lightbulb,
-  MessageSquareQuote,
-  CheckCircle2,
+  
+  
   RefreshCw
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { WishItem } from '../../types';
+
 import { generateAISuggestions, calculateRequiredSavings, formatCurrency } from '../../utils/calculations';
 
 export const AIAdvisorView: React.FC = () => {

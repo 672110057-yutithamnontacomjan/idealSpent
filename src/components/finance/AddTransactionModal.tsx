@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, PlusCircle, ArrowDownLeft, ArrowUpRight, PiggyBank, ScanLine, Loader2, Pencil } from 'lucide-react';
+import { X, PlusCircle, ArrowDownLeft, ArrowUpRight, ScanLine, Loader2, Pencil } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Transaction, TransactionType, Category } from '../../types';
 import { extractSlipData } from '../../utils/slipOcr';
@@ -46,7 +46,7 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({ onClos
             setAmount(result.amount);
           }
           if (result.note) {
-            setNote(prev => prev ? `${prev} | ${result.note}` : result.note);
+            setNote(prev => prev ? `${prev} | ${result.note}` : (result.note || ''));
           }
           // Default to expense when scanning a slip
           setType('expense');

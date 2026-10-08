@@ -1,0 +1,737 @@
+
+> idealspent@0.0.0 lint
+> oxlint
+
+
+  ! eslint(no-unused-vars): Identifier 'isSupabaseConfigured' is imported but never used.
+   ,-[src/lib/supabaseService.ts:1:20]
+ 1 | import { supabase, isSupabaseConfigured } from './supabase';
+   :                    ^^^^^^^^^^|^^^^^^^^^
+   :                              `-- 'isSupabaseConfigured' is imported here
+ 2 | import { WishItem, Transaction, User, Category, Priority } from '../types';
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Smartphone' is imported but never used.
+   ,-[src/components/common/DeviceFrame.tsx:2:10]
+ 1 | import React from 'react';
+ 2 | import { Smartphone, Wifi, Battery, Signal } from 'lucide-react';
+   :          ^^^^^|^^^^
+   :               `-- 'Smartphone' is imported here
+ 3 | import { useApp } from '../../context/AppContext';
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Catch parameter 'err' is caught but never used.
+    ,-[src/components/auth/OnboardingModal.tsx:38:14]
+ 37 |       });
+ 38 |     } catch (err) {
+    :              ^|^
+    :               `-- 'err' is declared here
+ 39 |       setError('เกิดข้อผิดพลาดในการบันทึกข้อมูล');
+    `----
+  help: Consider handling this error.
+
+  ! eslint(no-unused-vars): Identifier 'Plus' is imported but never used.
+   ,-[src/components/common/DepositModal.tsx:2:23]
+ 1 | import React, { useState } from 'react';
+ 2 | import { X, Sparkles, Plus, Wallet, ArrowRight } from 'lucide-react';
+   :                       ^^|^
+   :                         `-- 'Plus' is imported here
+ 3 | import { useApp } from '../../context/AppContext';
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Calendar' is imported but never used.
+   ,-[src/components/finance/AddEditRecurringModal.tsx:2:13]
+ 1 | import React, { useState } from 'react';
+ 2 | import { X, Calendar, DollarSign, Tag, RefreshCw } from 'lucide-react';
+   :             ^^^^|^^^
+   :                 `-- 'Calendar' is imported here
+ 3 | import { useApp } from '../../context/AppContext';
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'DollarSign' is imported but never used.
+   ,-[src/components/finance/AddEditRecurringModal.tsx:2:23]
+ 1 | import React, { useState } from 'react';
+ 2 | import { X, Calendar, DollarSign, Tag, RefreshCw } from 'lucide-react';
+   :                       ^^^^^|^^^^
+   :                            `-- 'DollarSign' is imported here
+ 3 | import { useApp } from '../../context/AppContext';
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Tag' is imported but never used.
+   ,-[src/components/finance/AddEditRecurringModal.tsx:2:35]
+ 1 | import React, { useState } from 'react';
+ 2 | import { X, Calendar, DollarSign, Tag, RefreshCw } from 'lucide-react';
+   :                                   ^|^
+   :                                    `-- 'Tag' is imported here
+ 3 | import { useApp } from '../../context/AppContext';
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Variable 'setBillingCycle' is declared but never used. Unused variables should start with a '_'.
+    ,-[src/components/finance/AddEditRecurringModal.tsx:18:24]
+ 17 |   const [billingDay, setBillingDay] = useState<number>(item?.billingDay || 1);
+ 18 |   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>(item?.billingCycle || 'monthly');
+    :                        ^^^^^^^|^^^^^^^
+    :                               `-- 'setBillingCycle' is declared here
+ 19 |   const [notes, setNotes] = useState(item?.notes || '');
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Identifier 'Calendar' is imported but never used.
+   ,-[src/components/finance/RecurringExpensesCard.tsx:6:3]
+ 5 |   CheckCircle2, 
+ 6 |   Calendar, 
+   :   ^^^^|^^^
+   :       `-- 'Calendar' is imported here
+ 7 |   Clock, 
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'CreditCard' is imported but never used.
+    ,-[src/components/finance/RecurringExpensesCard.tsx:12:3]
+ 11 |   PlayCircle,
+ 12 |   CreditCard,
+    :   ^^^^^|^^^^
+    :        `-- 'CreditCard' is imported here
+ 13 |   DollarSign
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'DollarSign' is imported but never used.
+    ,-[src/components/finance/RecurringExpensesCard.tsx:13:3]
+ 12 |   CreditCard,
+ 13 |   DollarSign
+    :   ^^^^^|^^^^
+    :        `-- 'DollarSign' is imported here
+ 14 | } from 'lucide-react';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Filter' is imported but never used.
+   ,-[src/components/wishlist/WishlistView.tsx:5:3]
+ 4 |   Search, 
+ 5 |   Filter, 
+   :   ^^^|^^
+   :      `-- 'Filter' is imported here
+ 6 |   Sparkles, 
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'TrendingUp' is imported but never used.
+    ,-[src/components/wishlist/WishlistView.tsx:9:3]
+  8 |   CheckCircle2, 
+  9 |   TrendingUp, 
+    :   ^^^^^|^^^^
+    :        `-- 'TrendingUp' is imported here
+ 10 |   Flame, 
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'ArrowUpDown' is imported but never used.
+    ,-[src/components/wishlist/WishlistView.tsx:12:3]
+ 11 |   Target,
+ 12 |   ArrowUpDown
+    :   ^^^^^|^^^^^
+    :        `-- 'ArrowUpDown' is imported here
+ 13 | } from 'lucide-react';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Priority' is imported but never used.
+    ,-[src/components/wishlist/WishlistView.tsx:15:20]
+ 14 | import { useApp } from '../../context/AppContext';
+ 15 | import { WishItem, Priority, Category } from '../../types';
+    :                    ^^^^|^^^
+    :                        `-- 'Priority' is imported here
+ 16 | import { calculateRequiredSavings, formatCurrency } from '../../utils/calculations';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Category' is imported but never used.
+    ,-[src/components/wishlist/WishlistView.tsx:15:30]
+ 14 | import { useApp } from '../../context/AppContext';
+ 15 | import { WishItem, Priority, Category } from '../../types';
+    :                              ^^^^|^^^
+    :                                  `-- 'Category' is imported here
+ 16 | import { calculateRequiredSavings, formatCurrency } from '../../utils/calculations';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Variable 'setSelectedCategory' is declared but never used. Unused variables should start with a '_'.
+    ,-[src/components/wishlist/WishlistView.tsx:32:28]
+ 31 |   const [searchQuery, setSearchQuery] = useState('');
+ 32 |   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+    :                            ^^^^^^^^^|^^^^^^^^^
+    :                                     `-- 'setSelectedCategory' is declared here
+ 33 |   const [selectedPriority, setSelectedPriority] = useState<string>('all');
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'setSelectedPriority' is declared but never used. Unused variables should start with a '_'.
+    ,-[src/components/wishlist/WishlistView.tsx:33:28]
+ 32 |   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+ 33 |   const [selectedPriority, setSelectedPriority] = useState<string>('all');
+    :                            ^^^^^^^^^|^^^^^^^^^
+    :                                     `-- 'setSelectedPriority' is declared here
+ 34 |   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'completed'>('all');
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Identifier 'UserIcon' is imported but never used.
+   ,-[src/components/profile/ProfileView.tsx:3:11]
+ 2 | import { 
+ 3 |   User as UserIcon, 
+   :           ^^^^|^^^
+   :               `-- 'UserIcon' is imported here
+ 4 |   Mail, 
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Mail' is imported but never used.
+   ,-[src/components/profile/ProfileView.tsx:4:3]
+ 3 |   User as UserIcon, 
+ 4 |   Mail, 
+   :   ^^|^
+   :     `-- 'Mail' is imported here
+ 5 |   DollarSign, 
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'DollarSign' is imported but never used.
+   ,-[src/components/profile/ProfileView.tsx:5:3]
+ 4 |   Mail, 
+ 5 |   DollarSign, 
+   :   ^^^^^|^^^^
+   :        `-- 'DollarSign' is imported here
+ 6 |   Target, 
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Target' is imported but never used.
+   ,-[src/components/profile/ProfileView.tsx:6:3]
+ 5 |   DollarSign, 
+ 6 |   Target, 
+   :   ^^^|^^
+   :      `-- 'Target' is imported here
+ 7 |   Globe, 
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Globe' is imported but never used.
+   ,-[src/components/profile/ProfileView.tsx:7:3]
+ 6 |   Target, 
+ 7 |   Globe, 
+   :   ^^|^^
+   :     `-- 'Globe' is imported here
+ 8 |   Moon, 
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Bell' is imported but never used.
+    ,-[src/components/profile/ProfileView.tsx:10:3]
+  9 |   Sun, 
+ 10 |   Bell, 
+    :   ^^|^
+    :     `-- 'Bell' is imported here
+ 11 |   Download, 
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Sparkles' is imported but never used.
+    ,-[src/components/profile/ProfileView.tsx:17:3]
+ 16 |   ShieldCheck,
+ 17 |   Sparkles
+    :   ^^^^|^^^
+    :       `-- 'Sparkles' is imported here
+ 18 | } from 'lucide-react';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Sparkles' is imported but never used.
+   ,-[src/components/wishlist/GoalDetailModal.tsx:4:3]
+ 3 |   X, 
+ 4 |   Sparkles, 
+   :   ^^^^|^^^
+   :       `-- 'Sparkles' is imported here
+ 5 |   Calendar, 
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'ChevronRight' is imported but never used.
+    ,-[src/components/wishlist/GoalDetailModal.tsx:12:3]
+ 11 |   Trash2, 
+ 12 |   ChevronRight,
+    :   ^^^^^^|^^^^^
+    :         `-- 'ChevronRight' is imported here
+ 13 |   Flame,
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Variable 'estDate' is declared but never used. Unused variables should start with a '_'.
+    ,-[src/components/wishlist/GoalDetailModal.tsx:38:9]
+ 37 |   const stats = calculateRequiredSavings(item);
+ 38 |   const estDate = calculateEstimatedDate(item, user?.monthlySavingsGoal || 15000);
+    :         ^^^|^^^
+    :            `-- 'estDate' is declared here
+ 39 | 
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Identifier 'PiggyBank' is imported but never used.
+   ,-[src/components/finance/AddTransactionModal.tsx:2:54]
+ 1 | import React, { useState } from 'react';
+ 2 | import { X, PlusCircle, ArrowDownLeft, ArrowUpRight, PiggyBank, ScanLine, Loader2, Pencil } from 'lucide-react';
+   :                                                      ^^^^|^^^^
+   :                                                          `-- 'PiggyBank' is imported here
+ 3 | import { useApp } from '../../context/AppContext';
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Catch parameter 'e' is caught but never used.
+    ,-[mobile/App.js:37:12]
+ 36 |     }
+ 37 |   } catch (e) {
+    :            |
+    :            `-- 'e' is declared here
+ 38 |     // ignore
+    `----
+  help: Consider handling this error.
+
+  ! eslint(no-unused-vars): Variable 'loading' is declared but never used. Unused variables should start with a '_'.
+    ,-[mobile/App.js:49:10]
+ 48 |   const [editingUrl, setEditingUrl] = useState('');
+ 49 |   const [loading, setLoading] = useState(true);
+    :          ^^^|^^^
+    :             `-- 'loading' is declared here
+ 50 |   const [error, setError] = useState(false);
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Catch parameter 'e' is caught but never used.
+    ,-[mobile/App.js:69:16]
+ 68 |         }
+ 69 |       } catch (e) {
+    :                |
+    :                `-- 'e' is declared here
+ 70 |         if (AUTO_URL) {
+    `----
+  help: Consider handling this error.
+
+  ! eslint(no-unused-vars): Catch parameter 'e' is caught but never used.
+     ,-[mobile/App.js:101:14]
+ 100 |       await AsyncStorage.setItem('@dev_server_url', clean);
+ 101 |     } catch (e) {
+     :              |
+     :              `-- 'e' is declared here
+ 102 |       // ignore
+     `----
+  help: Consider handling this error.
+
+  ! eslint(no-useless-escape): Unnecessary escape character '/'
+    ,-[mobile/App.js:24:54]
+ 23 |     if (scriptURL) {
+ 24 |       const match = scriptURL.match(/^(https?:\/\/[^:\/]+)/);
+    :                                                      ^^
+ 25 |       if (match) {
+    `----
+  help: Replace `\/` with `/`.
+
+  ! eslint(no-unused-vars): Identifier 'Flame' is imported but never used.
+   ,-[src/components/ai/AIAdvisorView.tsx:6:3]
+ 5 |   Send, 
+ 6 |   Flame, 
+   :   ^^|^^
+   :     `-- 'Flame' is imported here
+ 7 |   TrendingDown, 
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'TrendingDown' is imported but never used.
+   ,-[src/components/ai/AIAdvisorView.tsx:7:3]
+ 6 |   Flame, 
+ 7 |   TrendingDown, 
+   :   ^^^^^^|^^^^^
+   :         `-- 'TrendingDown' is imported here
+ 8 |   Clock, 
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'ArrowRight' is imported but never used.
+    ,-[src/components/ai/AIAdvisorView.tsx:10:3]
+  9 |   Sliders, 
+ 10 |   ArrowRight, 
+    :   ^^^^^|^^^^
+    :        `-- 'ArrowRight' is imported here
+ 11 |   Calendar, 
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'MessageSquareQuote' is imported but never used.
+    ,-[src/components/ai/AIAdvisorView.tsx:14:3]
+ 13 |   Lightbulb,
+ 14 |   MessageSquareQuote,
+    :   ^^^^^^^^^|^^^^^^^^
+    :            `-- 'MessageSquareQuote' is imported here
+ 15 |   CheckCircle2,
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'CheckCircle2' is imported but never used.
+    ,-[src/components/ai/AIAdvisorView.tsx:15:3]
+ 14 |   MessageSquareQuote,
+ 15 |   CheckCircle2,
+    :   ^^^^^^|^^^^^
+    :         `-- 'CheckCircle2' is imported here
+ 16 |   RefreshCw
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'WishItem' is imported but never used.
+    ,-[src/components/ai/AIAdvisorView.tsx:19:10]
+ 18 | import { useApp } from '../../context/AppContext';
+ 19 | import { WishItem } from '../../types';
+    :          ^^^^|^^^
+    :              `-- 'WishItem' is imported here
+ 20 | import { generateAISuggestions, calculateRequiredSavings, formatCurrency } from '../../utils/calculations';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'CheckCircle2' is imported but never used.
+    ,-[src/components/wishlist/SmartSplitModal.tsx:9:3]
+  8 |   Target, 
+  9 |   CheckCircle2, 
+    :   ^^^^^^|^^^^^
+    :         `-- 'CheckCircle2' is imported here
+ 10 |   ArrowRight,
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'ArrowRight' is imported but never used.
+    ,-[src/components/wishlist/SmartSplitModal.tsx:10:3]
+  9 |   CheckCircle2, 
+ 10 |   ArrowRight,
+    :   ^^^^^|^^^^
+    :        `-- 'ArrowRight' is imported here
+ 11 |   TrendingUp,
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Percent' is imported but never used.
+    ,-[src/components/wishlist/SmartSplitModal.tsx:12:3]
+ 11 |   TrendingUp,
+ 12 |   Percent
+    :   ^^^|^^^
+    :      `-- 'Percent' is imported here
+ 13 | } from 'lucide-react';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'ArrowRight' is imported but never used.
+   ,-[src/components/dashboard/DashboardView.tsx:8:3]
+ 7 |   Sparkles, 
+ 8 |   ArrowRight, 
+   :   ^^^^^|^^^^
+   :        `-- 'ArrowRight' is imported here
+ 9 |   Plus, 
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'CheckCircle2' is imported but never used.
+    ,-[src/components/dashboard/DashboardView.tsx:11:3]
+ 10 |   Target, 
+ 11 |   CheckCircle2, 
+    :   ^^^^^^|^^^^^
+    :         `-- 'CheckCircle2' is imported here
+ 12 |   Flame, 
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Flame' is imported but never used.
+    ,-[src/components/dashboard/DashboardView.tsx:12:3]
+ 11 |   CheckCircle2, 
+ 12 |   Flame, 
+    :   ^^|^^
+    :     `-- 'Flame' is imported here
+ 13 |   Clock,
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Clock' is imported but never used.
+    ,-[src/components/dashboard/DashboardView.tsx:13:3]
+ 12 |   Flame, 
+ 13 |   Clock,
+    :   ^^|^^
+    :     `-- 'Clock' is imported here
+ 14 |   ChevronRight,
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Variable 'completedGoals' is declared but never used. Unused variables should start with a '_'.
+    ,-[src/components/dashboard/DashboardView.tsx:74:9]
+ 73 |   const activeGoals = wishItems.filter(i => (i.savedAmount < i.price) && !i.isCompleted);
+ 74 |   const completedGoals = wishItems.filter(i => (i.savedAmount >= i.price) || i.isCompleted);
+    :         ^^^^^^^|^^^^^^
+    :                `-- 'completedGoals' is declared here
+ 75 |   
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Identifier 'ArrowUpRight' is imported but never used.
+   ,-[src/components/finance/FinanceTrackerView.tsx:5:3]
+ 4 |   Search, 
+ 5 |   ArrowUpRight, 
+   :   ^^^^^^|^^^^^
+   :         `-- 'ArrowUpRight' is imported here
+ 6 |   ArrowDownLeft, 
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'ArrowDownLeft' is imported but never used.
+   ,-[src/components/finance/FinanceTrackerView.tsx:6:3]
+ 5 |   ArrowUpRight, 
+ 6 |   ArrowDownLeft, 
+   :   ^^^^^^|^^^^^^
+   :         `-- 'ArrowDownLeft' is imported here
+ 7 |   PiggyBank, 
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Calendar' is imported but never used.
+    ,-[src/components/finance/FinanceTrackerView.tsx:9:3]
+  8 |   Trash2, 
+  9 |   Calendar, 
+    :   ^^^^|^^^
+    :       `-- 'Calendar' is imported here
+ 10 |   Tag, 
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Tag' is imported but never used.
+    ,-[src/components/finance/FinanceTrackerView.tsx:10:3]
+  9 |   Calendar, 
+ 10 |   Tag, 
+    :   ^|^
+    :    `-- 'Tag' is imported here
+ 11 |   Wallet,
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Filter' is imported but never used.
+    ,-[src/components/finance/FinanceTrackerView.tsx:14:3]
+ 13 |   TrendingUp,
+ 14 |   Filter,
+    :   ^^^|^^
+    :      `-- 'Filter' is imported here
+ 15 |   PieChart,
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Sparkles' is imported but never used.
+    ,-[src/components/finance/FinanceTrackerView.tsx:17:3]
+ 16 |   RefreshCw,
+ 17 |   Sparkles,
+    :   ^^^^|^^^
+    :       `-- 'Sparkles' is imported here
+ 18 |   Pencil
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'TransactionType' is imported but never used.
+    ,-[src/components/finance/FinanceTrackerView.tsx:21:23]
+ 20 | import { useApp } from '../../context/AppContext';
+ 21 | import { Transaction, TransactionType, Category } from '../../types';
+    :                       ^^^^^^^|^^^^^^^
+    :                              `-- 'TransactionType' is imported here
+ 22 | import { formatCurrency } from '../../utils/calculations';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Variable 'setSelectedCategory' is declared but never used. Unused variables should start with a '_'.
+    ,-[src/components/finance/FinanceTrackerView.tsx:45:28]
+ 44 |   const [searchQuery, setSearchQuery] = useState('');
+ 45 |   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+    :                            ^^^^^^^^^|^^^^^^^^^
+    :                                     `-- 'setSelectedCategory' is declared here
+ 46 |   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Identifier 'CheckCircle2' is imported but never used.
+   ,-[src/components/finance/CategoryBudgetsCard.tsx:8:3]
+ 7 |   Sparkles, 
+ 8 |   CheckCircle2, 
+   :   ^^^^^^|^^^^^
+   :         `-- 'CheckCircle2' is imported here
+ 9 |   X,
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'ArrowRight' is imported but never used.
+    ,-[src/components/finance/CategoryBudgetsCard.tsx:10:3]
+  9 |   X,
+ 10 |   ArrowRight,
+    :   ^^^^^|^^^^
+    :        `-- 'ArrowRight' is imported here
+ 11 |   TrendingDown
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'TrendingDown' is imported but never used.
+    ,-[src/components/finance/CategoryBudgetsCard.tsx:11:3]
+ 10 |   ArrowRight,
+ 11 |   TrendingDown
+    :   ^^^^^^|^^^^^
+    :         `-- 'TrendingDown' is imported here
+ 12 | } from 'lucide-react';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'CategoryBudget' is imported but never used.
+    ,-[src/components/finance/CategoryBudgetsCard.tsx:14:20]
+ 13 | import { useApp } from '../../context/AppContext';
+ 14 | import { Category, CategoryBudget } from '../../types';
+    :                    ^^^^^^^|^^^^^^
+    :                           `-- 'CategoryBudget' is imported here
+ 15 | import { formatCurrency } from '../../utils/calculations';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'ImageIcon' is imported but never used.
+   ,-[src/components/wishlist/AddEditWishModal.tsx:2:22]
+ 1 | import React, { useState, useEffect } from 'react';
+ 2 | import { X, Image as ImageIcon, Upload, Target, Calendar, Tag, AlertCircle } from 'lucide-react';
+   :                      ^^^^|^^^^
+   :                          `-- 'ImageIcon' is imported here
+ 3 | import { useApp } from '../../context/AppContext';
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Calendar' is imported but never used.
+   ,-[src/components/wishlist/AddEditWishModal.tsx:2:49]
+ 1 | import React, { useState, useEffect } from 'react';
+ 2 | import { X, Image as ImageIcon, Upload, Target, Calendar, Tag, AlertCircle } from 'lucide-react';
+   :                                                 ^^^^|^^^
+   :                                                     `-- 'Calendar' is imported here
+ 3 | import { useApp } from '../../context/AppContext';
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Tag' is imported but never used.
+   ,-[src/components/wishlist/AddEditWishModal.tsx:2:59]
+ 1 | import React, { useState, useEffect } from 'react';
+ 2 | import { X, Image as ImageIcon, Upload, Target, Calendar, Tag, AlertCircle } from 'lucide-react';
+   :                                                           ^|^
+   :                                                            `-- 'Tag' is imported here
+ 3 | import { useApp } from '../../context/AppContext';
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'AlertCircle' is imported but never used.
+   ,-[src/components/wishlist/AddEditWishModal.tsx:2:64]
+ 1 | import React, { useState, useEffect } from 'react';
+ 2 | import { X, Image as ImageIcon, Upload, Target, Calendar, Tag, AlertCircle } from 'lucide-react';
+   :                                                                ^^^^^|^^^^^
+   :                                                                     `-- 'AlertCircle' is imported here
+ 3 | import { useApp } from '../../context/AppContext';
+   `----
+  help: Consider removing this import.
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/components/wishlist/AddEditWishModal.tsx:53:7]
+ 47 | 
+ 48 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 49 |     if (!item && !targetDate) {
+ 50 |       // Default target date: 3 months from now
+ 51 |       const d = new Date();
+ 52 |       d.setMonth(d.getMonth() + 3);
+ 53 |       setTargetDate(d.toISOString().split('T')[0]);
+    :       ^^^^^^|^^^^^^
+    :             `-- Avoid calling setState() directly within an effect
+ 54 |     }
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+      ,-[src/context/AppContext.tsx:1289:14]
+ 1288 | 
+ 1289 | export const useApp = () => {
+      :              ^^^^^^
+ 1290 |   const context = useContext(AppContext);
+      `----
+
+  ! react(purity): Cannot call impure function during render
+     ,-[src/context/AppContext.tsx:751:28]
+ 750 |     const initialDeposit = itemData.initialDeposit || 0;
+ 751 |     const tempId = `wish-${Date.now()}`;
+     :                            ^^^^^|^^^^
+     :                                 `-- Cannot call impure function
+ 752 |     const newItem: WishItem = {
+     `----
+  help: `Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component re-renders
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/purity
+
+  ! react(purity): Cannot call impure function during render
+     ,-[src/context/AppContext.tsx:761:22]
+ 760 |         {
+ 761 |           id: `dep-${Date.now()}`,
+     :                      ^^^^^|^^^^
+     :                           `-- Cannot call impure function
+ 762 |           amount: initialDeposit,
+     `----
+  help: `Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component re-renders
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/purity
+
+  ! react(purity): Cannot call impure function during render
+     ,-[src/context/AppContext.tsx:947:18]
+ 946 |       ...expenseData,
+ 947 |       id: `rec-${Date.now()}`,
+     :                  ^^^^^|^^^^
+     :                       `-- Cannot call impure function
+ 948 |     };
+     `----
+  help: `Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component re-renders
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/purity
+
+  ! react(purity): Cannot call impure function during render
+     ,-[src/context/AppContext.tsx:888:26]
+ 887 |   const addTransaction = async (txData: Omit<Transaction, 'id' | 'userId'>) => {
+ 888 |     const tempId = `tx-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`;
+     :                          ^^^^^|^^^^
+     :                               `-- Cannot call impure function
+ 889 |     const newTx: Transaction = {
+     `----
+  help: `Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component re-renders
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/purity
+
+  ! react(purity): Cannot call impure function during render
+     ,-[src/context/AppContext.tsx:888:40]
+ 887 |   const addTransaction = async (txData: Omit<Transaction, 'id' | 'userId'>) => {
+ 888 |     const tempId = `tx-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`;
+     :                                        ^^^^^^|^^^^^^
+     :                                              `-- Cannot call impure function
+ 889 |     const newTx: Transaction = {
+     `----
+  help: `Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component re-renders
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/purity
+
+  ! react(purity): Cannot call impure function during render
+     ,-[src/context/AppContext.tsx:651:28]
+ 650 |     // 2. Offline / Local fallback if Supabase is disabled
+ 651 |     const userId = `user-${Date.now()}`;
+     :                            ^^^^^|^^^^
+     :                                 `-- Cannot call impure function
+ 652 |     const newUser: User = {
+     `----
+  help: `Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component re-renders
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/purity
+
+Found 72 warnings and 0 errors.
+Finished in 35ms on 33 files with 116 rules using 20 threads.

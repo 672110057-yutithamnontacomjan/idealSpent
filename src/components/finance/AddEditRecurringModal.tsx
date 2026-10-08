@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Calendar, DollarSign, Tag, RefreshCw } from 'lucide-react';
+import { X, RefreshCw } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Category, RecurringExpense } from '../../types';
 
@@ -15,7 +15,7 @@ export const AddEditRecurringModal: React.FC<AddEditRecurringModalProps> = ({ it
   const [amount, setAmount] = useState(item?.amount.toString() || '');
   const [category, setCategory] = useState<Category>(item?.category || 'Entertainment');
   const [billingDay, setBillingDay] = useState<number>(item?.billingDay || 1);
-  const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>(item?.billingCycle || 'monthly');
+  const [billingCycle, _setBillingCycle] = useState<'monthly' | 'yearly'>(item?.billingCycle || 'monthly');
   const [notes, setNotes] = useState(item?.notes || '');
 
   const categories: Category[] = [

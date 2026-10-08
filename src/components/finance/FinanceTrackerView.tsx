@@ -2,23 +2,23 @@ import React, { useState } from 'react';
 import { 
   Plus, 
   Search, 
-  ArrowUpRight, 
-  ArrowDownLeft, 
+  
+  
   PiggyBank, 
   Trash2, 
-  Calendar, 
-  Tag, 
+  
+  
   Wallet,
   TrendingDown,
   TrendingUp,
-  Filter,
+  
   PieChart,
   RefreshCw,
-  Sparkles,
+  
   Pencil
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { Transaction, TransactionType, Category } from '../../types';
+import { Transaction, Category } from '../../types';
 import { formatCurrency } from '../../utils/calculations';
 import { CategoryBudgetsCard } from './CategoryBudgetsCard';
 import { RecurringExpensesCard } from './RecurringExpensesCard';
@@ -42,7 +42,7 @@ export const FinanceTrackerView: React.FC<FinanceTrackerViewProps> = ({ onOpenAd
   const [activeSubTab, setActiveSubTab] = useState<'transactions' | 'budgets' | 'subscriptions'>('transactions');
   const [filterType, setFilterType] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [selectedCategory, _setSelectedCategory] = useState<string>('all');
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
   // Default เดือนปัจจุบัน เช่น '2026-10'
   const currentMonth = new Date().toISOString().substring(0, 7);

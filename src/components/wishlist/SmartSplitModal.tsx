@@ -6,10 +6,10 @@ import {
   Clock, 
   Scale, 
   Target, 
-  CheckCircle2, 
-  ArrowRight,
+  
+  
   TrendingUp,
-  Percent
+  
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Priority, WishItem } from '../../types';

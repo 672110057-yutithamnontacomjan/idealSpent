@@ -21,7 +21,7 @@ const getAutoDetectedServerUrl = () => {
     // วิธีที่ 1: scriptURL จาก Metro bundler (ใช้ได้กับ Expo Go)
     const scriptURL = NativeModules.SourceCode?.scriptURL;
     if (scriptURL) {
-      const match = scriptURL.match(/^(https?:\/\/[^:\/]+)/);
+      const match = scriptURL.match(/^(https?:\/\/[^:/]+)/);
       if (match) {
         const ip = match[1].replace(/https?:\/\//, '');
         if (ip && ip !== 'localhost' && ip !== '127.0.0.1') {
@@ -34,7 +34,7 @@ const getAutoDetectedServerUrl = () => {
         return `http://${ipMatch[1]}:5173`;
       }
     }
-  } catch (e) {
+  } catch {
     // ignore
   }
   // Fallback: ให้ user กรอกเอง
@@ -46,7 +46,7 @@ const AUTO_URL = getAutoDetectedServerUrl();
 export default function App() {
   const [serverUrl, setServerUrl] = useState('');
   const [editingUrl, setEditingUrl] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [_loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [isReady, setIsReady] = useState(false);
   const [key, setKey] = useState(1);
@@ -66,7 +66,7 @@ export default function App() {
           setEditingUrl('http://');
           setError(true);
         }
-      } catch (e) {
+      } catch {
         if (AUTO_URL) {
           setServerUrl(AUTO_URL);
           setEditingUrl(AUTO_URL);
@@ -98,7 +98,7 @@ export default function App() {
     
     try {
       await AsyncStorage.setItem('@dev_server_url', clean);
-    } catch (e) {
+    } catch {
       // ignore
     }
   };

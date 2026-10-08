@@ -5,13 +5,13 @@ import {
   Edit3, 
   AlertTriangle, 
   Sparkles, 
-  CheckCircle2, 
+  
   X,
-  ArrowRight,
-  TrendingDown
+  
+  
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { Category, CategoryBudget } from '../../types';
+import { Category, } from '../../types';
 import { formatCurrency } from '../../utils/calculations';
 
 interface CategoryBudgetsCardProps {

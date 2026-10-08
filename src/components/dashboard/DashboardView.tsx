@@ -5,12 +5,12 @@ import {
   TrendingDown, 
   PiggyBank, 
   Sparkles, 
-  ArrowRight, 
+  
   Plus, 
   Target, 
-  CheckCircle2, 
-  Flame, 
-  Clock,
+  
+  
+  
   ChevronRight,
   Bot,
   BarChart3
@@ -71,7 +71,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   // Active & Near Completion Goals
   const activeGoals = wishItems.filter(i => (i.savedAmount < i.price) && !i.isCompleted);
-  const completedGoals = wishItems.filter(i => (i.savedAmount >= i.price) || i.isCompleted);
+  const _completedGoals = wishItems.filter(i => (i.savedAmount >= i.price) || i.isCompleted);
   
   // Sort near completion by percentage descending
   const nearCompletionGoals = [...activeGoals].sort((a, b) => {

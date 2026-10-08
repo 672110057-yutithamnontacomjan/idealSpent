@@ -1,0 +1,139 @@
+
+> idealspent@0.0.0 lint
+> oxlint
+
+
+  ! eslint(no-unused-vars): Catch parameter '_err' is caught but never used.
+    ,-[src/components/auth/OnboardingModal.tsx:38:14]
+ 37 |       });
+ 38 |     } catch (_err) {
+    :              ^^|^
+    :                `-- '_err' is declared here
+ 39 |       setError('เกิดข้อผิดพลาดในการบันทึกข้อมูล');
+    `----
+  help: Consider handling this error.
+
+  ! eslint(no-unused-vars): Catch parameter '_e' is caught but never used.
+    ,-[mobile/App.js:37:12]
+ 36 |     }
+ 37 |   } catch (_e) {
+    :            ^|
+    :             `-- '_e' is declared here
+ 38 |     // ignore
+    `----
+  help: Consider handling this error.
+
+  ! eslint(no-unused-vars): Catch parameter '_e' is caught but never used.
+    ,-[mobile/App.js:69:16]
+ 68 |         }
+ 69 |       } catch (_e) {
+    :                ^|
+    :                 `-- '_e' is declared here
+ 70 |         if (AUTO_URL) {
+    `----
+  help: Consider handling this error.
+
+  ! eslint(no-unused-vars): Catch parameter '_e' is caught but never used.
+     ,-[mobile/App.js:101:14]
+ 100 |       await AsyncStorage.setItem('@dev_server_url', clean);
+ 101 |     } catch (_e) {
+     :              ^|
+     :               `-- '_e' is declared here
+ 102 |       // ignore
+     `----
+  help: Consider handling this error.
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/components/wishlist/AddEditWishModal.tsx:53:7]
+ 47 | 
+ 48 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 49 |     if (!item && !targetDate) {
+ 50 |       // Default target date: 3 months from now
+ 51 |       const d = new Date();
+ 52 |       d.setMonth(d.getMonth() + 3);
+ 53 |       setTargetDate(d.toISOString().split('T')[0]);
+    :       ^^^^^^|^^^^^^
+    :             `-- Avoid calling setState() directly within an effect
+ 54 |     }
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+      ,-[src/context/AppContext.tsx:1289:14]
+ 1288 | 
+ 1289 | export const useApp = () => {
+      :              ^^^^^^
+ 1290 |   const context = useContext(AppContext);
+      `----
+
+  ! react(purity): Cannot call impure function during render
+     ,-[src/context/AppContext.tsx:751:28]
+ 750 |     const initialDeposit = itemData.initialDeposit || 0;
+ 751 |     const tempId = `wish-${Date.now()}`;
+     :                            ^^^^^|^^^^
+     :                                 `-- Cannot call impure function
+ 752 |     const newItem: WishItem = {
+     `----
+  help: `Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component re-renders
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/purity
+
+  ! react(purity): Cannot call impure function during render
+     ,-[src/context/AppContext.tsx:761:22]
+ 760 |         {
+ 761 |           id: `dep-${Date.now()}`,
+     :                      ^^^^^|^^^^
+     :                           `-- Cannot call impure function
+ 762 |           amount: initialDeposit,
+     `----
+  help: `Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component re-renders
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/purity
+
+  ! react(purity): Cannot call impure function during render
+     ,-[src/context/AppContext.tsx:947:18]
+ 946 |       ...expenseData,
+ 947 |       id: `rec-${Date.now()}`,
+     :                  ^^^^^|^^^^
+     :                       `-- Cannot call impure function
+ 948 |     };
+     `----
+  help: `Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component re-renders
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/purity
+
+  ! react(purity): Cannot call impure function during render
+     ,-[src/context/AppContext.tsx:888:26]
+ 887 |   const addTransaction = async (txData: Omit<Transaction, 'id' | 'userId'>) => {
+ 888 |     const tempId = `tx-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`;
+     :                          ^^^^^|^^^^
+     :                               `-- Cannot call impure function
+ 889 |     const newTx: Transaction = {
+     `----
+  help: `Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component re-renders
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/purity
+
+  ! react(purity): Cannot call impure function during render
+     ,-[src/context/AppContext.tsx:888:40]
+ 887 |   const addTransaction = async (txData: Omit<Transaction, 'id' | 'userId'>) => {
+ 888 |     const tempId = `tx-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`;
+     :                                        ^^^^^^|^^^^^^
+     :                                              `-- Cannot call impure function
+ 889 |     const newTx: Transaction = {
+     `----
+  help: `Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component re-renders
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/purity
+
+  ! react(purity): Cannot call impure function during render
+     ,-[src/context/AppContext.tsx:651:28]
+ 650 |     // 2. Offline / Local fallback if Supabase is disabled
+ 651 |     const userId = `user-${Date.now()}`;
+     :                            ^^^^^|^^^^
+     :                                 `-- Cannot call impure function
+ 652 |     const newUser: User = {
+     `----
+  help: `Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component re-renders
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/purity
+
+Found 12 warnings and 0 errors.
+Finished in 40ms on 34 files with 116 rules using 20 threads.

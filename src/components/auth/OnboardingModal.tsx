@@ -35,7 +35,7 @@ export const OnboardingModal: React.FC = () => {
         monthlyIncome: income,
         monthlySavingsGoal: savingsGoal,
       });
-    } catch (err) {
+    } catch {
       setError('เกิดข้อผิดพลาดในการบันทึกข้อมูล');
     } finally {
       setIsLoading(false);

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { X, Image as ImageIcon, Upload, Target, Calendar, Tag, AlertCircle } from 'lucide-react';
+import React, { useState } from 'react';
+import { X, Image as Upload, Target, } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { WishItem, Priority, Category } from '../../types';
 import { formatCurrency } from '../../utils/calculations';
@@ -38,21 +38,17 @@ export const AddEditWishModal: React.FC<AddEditWishModalProps> = ({ item, onClos
   const [name, setName] = useState(item?.name || '');
   const [category, setCategory] = useState<Category>(item?.category || 'Electronics');
   const [price, setPrice] = useState<number | ''>(item?.price || '');
-  const [targetDate, setTargetDate] = useState(item?.targetDate || '');
+  const [targetDate, setTargetDate] = useState(() => {
+    if (item?.targetDate) return item.targetDate;
+    const d = new Date();
+    d.setMonth(d.getMonth() + 3);
+    return d.toISOString().split('T')[0];
+  });
   const [priority, setPriority] = useState<Priority>(item?.priority || 'medium');
   const [image, setImage] = useState(item?.image || PRESET_IMAGES[0].url);
   const [notes, setNotes] = useState(item?.notes || '');
   const [initialDeposit, setInitialDeposit] = useState<number | ''>('');
   const [customImageTab, setCustomImageTab] = useState<'preset' | 'url' | 'upload'>('preset');
-
-  useEffect(() => {
-    if (!item && !targetDate) {
-      // Default target date: 3 months from now
-      const d = new Date();
-      d.setMonth(d.getMonth() + 3);
-      setTargetDate(d.toISOString().split('T')[0]);
-    }
-  }, [item, targetDate]);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

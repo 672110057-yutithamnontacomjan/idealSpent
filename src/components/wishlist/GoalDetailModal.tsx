@@ -1,7 +1,7 @@
 import React from 'react';
 import { 
   X, 
-  Sparkles, 
+  
   Calendar, 
   CheckCircle2, 
   TrendingUp, 
@@ -9,7 +9,7 @@ import {
   Wallet, 
   Edit, 
   Trash2, 
-  ChevronRight,
+  
   Flame,
   Award
 } from 'lucide-react';
@@ -35,7 +35,7 @@ export const GoalDetailModal: React.FC<GoalDetailModalProps> = ({
   if (!item) return null;
 
   const stats = calculateRequiredSavings(item);
-  const estDate = calculateEstimatedDate(item, user?.monthlySavingsGoal || 15000);
+  const _estDate = calculateEstimatedDate(item, user?.monthlySavingsGoal || 15000);
 
   const handleDelete = () => {
     if (confirm(`คุณต้องการลบเป้าหมาย "${item.name}" ใช่หรือไม่?`)) {
