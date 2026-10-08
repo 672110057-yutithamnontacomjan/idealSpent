@@ -13,11 +13,17 @@
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#059669"
-      }
+      },
+      "package": "com.monz2315.wishplanmobile"
     },
     "plugins": [
       "expo-asset",
       "expo-status-bar"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "58a7632d-9bcd-4ee5-a525-4d615bb4775b"
+      }
+    }
   }
 }

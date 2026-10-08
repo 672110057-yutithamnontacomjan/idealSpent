@@ -27,6 +27,7 @@ export interface User {
   language: 'th' | 'en';
   theme: 'light' | 'dark';
   notificationsEnabled: boolean;
+  pin?: string;
   createdAt: string;
 }
 

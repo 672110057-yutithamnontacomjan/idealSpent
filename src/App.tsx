@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useApp } from './context/AppContext';
 import { Header } from './components/common/Header';
 import { BottomNav } from './components/common/BottomNav';
@@ -15,6 +15,8 @@ import { DepositModal } from './components/common/DepositModal';
 import { AddTransactionModal } from './components/finance/AddTransactionModal';
 import { AuthModal } from './components/auth/AuthModal';
 import { OnboardingModal } from './components/auth/OnboardingModal';
+import { PinSetupModal } from './components/auth/PinSetupModal';
+import { PinUnlockModal } from './components/auth/PinUnlockModal';
 import { WishItem } from './types';
 
 export const AppContent: React.FC = () => {
@@ -27,10 +29,50 @@ export const AppContent: React.FC = () => {
   const [depositWishItem, setDepositWishItem] = useState<WishItem | null>(null);
   const [isAddTransactionOpen, setIsAddTransactionOpen] = useState(false);
 
+  // PIN States
+  const [isAppUnlocked, setIsAppUnlocked] = useState(false);
+  const [needsPinSetup, setNeedsPinSetup] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      const savedPin = user.pin;
+      if (!savedPin) {
+        setNeedsPinSetup(true);
+        setIsAppUnlocked(false);
+      } else {
+        setNeedsPinSetup(false);
+        // Do not auto-unlock if they just refreshed or opened app
+      }
+    } else {
+      setIsAppUnlocked(false);
+    }
+  }, [user]);
+
   if (!isAuthenticated) {
     return (
       <DeviceFrame>
         <AuthModal />
+      </DeviceFrame>
+    );
+  }
+
+  // 1. Force PIN Setup if not set
+  if (needsPinSetup) {
+    return (
+      <DeviceFrame>
+        <PinSetupModal onComplete={() => {
+          setNeedsPinSetup(false);
+          setIsAppUnlocked(true);
+        }} />
+      </DeviceFrame>
+    );
+  }
+
+  // 2. Require PIN Unlock if locked
+  if (!isAppUnlocked) {
+    return (
+      <DeviceFrame>
+        <PinUnlockModal onUnlock={() => setIsAppUnlocked(true)} />
       </DeviceFrame>
     );
   }

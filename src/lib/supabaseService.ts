@@ -110,6 +110,7 @@ export const supabaseService = {
       language: data.language || 'th',
       theme: data.theme || 'light',
       notificationsEnabled: data.notifications_enabled ?? true,
+      pin: data.pin,
       createdAt: data.created_at,
     } as User;
   },
@@ -125,6 +126,7 @@ export const supabaseService = {
     if (updates.language !== undefined) dbUpdates.language = updates.language;
     if (updates.theme !== undefined) dbUpdates.theme = updates.theme;
     if (updates.notificationsEnabled !== undefined) dbUpdates.notifications_enabled = updates.notificationsEnabled;
+    if (updates.pin !== undefined) dbUpdates.pin = updates.pin;
 
     await supabase.from('profiles').update(dbUpdates).eq('id', userId);
   },

@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   language TEXT DEFAULT 'th',
   theme TEXT DEFAULT 'light',
   notifications_enabled BOOLEAN DEFAULT true,
+  pin TEXT,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 

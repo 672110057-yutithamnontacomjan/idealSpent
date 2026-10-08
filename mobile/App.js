@@ -15,33 +15,7 @@ import {
 import { WebView } from 'react-native-webview';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-// ดึง IP จาก Metro bundler via scriptURL (วิธีที่ทำงานได้กับ Expo Go SDK 57)
-const getAutoDetectedServerUrl = () => {
-  try {
-    // วิธีที่ 1: scriptURL จาก Metro bundler (ใช้ได้กับ Expo Go)
-    const scriptURL = NativeModules.SourceCode?.scriptURL;
-    if (scriptURL) {
-      const match = scriptURL.match(/^(https?:\/\/[^:/]+)/);
-      if (match) {
-        const ip = match[1].replace(/https?:\/\//, '');
-        if (ip && ip !== 'localhost' && ip !== '127.0.0.1') {
-          return `http://${ip}:5173`;
-        }
-      }
-      // แยก IP จาก Metro port (เช่น http://192.168.1.x:8081/...)
-      const ipMatch = scriptURL.match(/http:\/\/([^:]+):/);
-      if (ipMatch && ipMatch[1] && ipMatch[1] !== 'localhost') {
-        return `http://${ipMatch[1]}:5173`;
-      }
-    }
-  } catch {
-    // ignore
-  }
-  // Fallback: ให้ user กรอกเอง
-  return '';
-};
-
-const AUTO_URL = getAutoDetectedServerUrl();
+const AUTO_URL = 'https://wish-lead.vercel.app';
 
 export default function App() {
   const [serverUrl, setServerUrl] = useState('');
