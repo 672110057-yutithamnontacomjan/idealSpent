@@ -166,7 +166,7 @@ export default function App() {
             scrollEnabled={true}
             injectedJavaScript={`
               (function() {
-                var css = '* { -ms-overflow-style: none !important; scrollbar-width: none !important; } *::-webkit-scrollbar { display: none !important; width: 0px !important; height: 0px !important; } html, body, #root { overflow-x: hidden !important; width: 100% !important; max-width: 100% !important; }';
+                var css = '::-webkit-scrollbar, html::-webkit-scrollbar, body::-webkit-scrollbar, #root::-webkit-scrollbar, *::-webkit-scrollbar { display: none !important; width: 0px !important; height: 0px !important; background: transparent !important; } * { -ms-overflow-style: none !important; scrollbar-width: none !important; } html, body, #root { overflow-x: hidden !important; width: 100% !important; max-width: 100% !important; }';
                 var head = document.head || document.getElementsByTagName('head')[0];
                 var style = document.createElement('style');
                 style.type = 'text/css';

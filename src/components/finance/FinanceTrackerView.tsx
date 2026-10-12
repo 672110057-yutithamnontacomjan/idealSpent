@@ -104,48 +104,48 @@ export const FinanceTrackerView: React.FC<FinanceTrackerViewProps> = ({ onOpenAd
     <div className="space-y-6 pb-20 md:pb-8 animate-in fade-in duration-200">
       
       {/* Sub Navigation Switcher */}
-      <div className="flex bg-slate-200/80 dark:bg-slate-800/80 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-700/80 gap-1.5 backdrop-blur-md">
+      <div className="flex bg-slate-200/80 dark:bg-slate-800/80 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-700/80 gap-1 sm:gap-1.5 backdrop-blur-md w-full">
         <button
           onClick={() => setActiveSubTab('transactions')}
-          className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all ${
+          className={`flex-1 min-w-0 flex items-center justify-center gap-1 sm:gap-2 py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all ${
             activeSubTab === 'transactions'
               ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-md'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          <Wallet className="w-4 h-4" />
-          <span>{t.transactionHistory}</span>
-          <span className="px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-bold">
+          <Wallet className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span className="truncate">{t.transactionHistory}</span>
+          <span className="px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-bold shrink-0 hidden sm:inline">
             {transactions.length}
           </span>
         </button>
 
         <button
           onClick={() => setActiveSubTab('budgets')}
-          className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all ${
+          className={`flex-1 min-w-0 flex items-center justify-center gap-1 sm:gap-2 py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all ${
             activeSubTab === 'budgets'
               ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-md'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          <PieChart className="w-4 h-4" />
-          <span>{t.categoryBudgets}</span>
-          <span className="px-1.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 text-[10px] font-bold">
+          <PieChart className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span className="truncate">{t.categoryBudgets}</span>
+          <span className="px-1.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 text-[10px] font-bold shrink-0 hidden sm:inline">
             {categoryBudgets.length}
           </span>
         </button>
 
         <button
           onClick={() => setActiveSubTab('subscriptions')}
-          className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all ${
+          className={`flex-1 min-w-0 flex items-center justify-center gap-1 sm:gap-2 py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all ${
             activeSubTab === 'subscriptions'
               ? 'bg-white dark:bg-slate-900 text-purple-600 dark:text-purple-400 shadow-md'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          <RefreshCw className="w-4 h-4" />
-          <span>{t.recurringTitle}</span>
-          <span className="px-1.5 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 text-[10px] font-bold">
+          <RefreshCw className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span className="truncate">{t.recurringTitle}</span>
+          <span className="px-1.5 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 text-[10px] font-bold shrink-0 hidden sm:inline">
             {recurringExpenses.length}
           </span>
         </button>

@@ -68,7 +68,7 @@ export const WishlistView: React.FC<WishlistViewProps> = ({
             </p>
           </div>
 
-          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-white/15 min-w-[240px]">
+          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-white/15 w-full md:w-auto md:min-w-[240px] min-w-0">
             <div className="flex items-center justify-between text-xs text-emerald-100 mb-1">
               <span>ภาพรวมความสำเร็จ</span>
               <span className="font-bold text-white text-sm">{overallPercentage}%</span>

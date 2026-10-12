@@ -23,6 +23,8 @@ html, body {
   -moz-osx-font-smoothing: grayscale;
   background-color: #f8fafc;
   color: #1e293b;
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
 }
 
 #root {
@@ -37,18 +39,22 @@ html, body {
   color: #f1f5f9;
 }
 
-/* Hide scrollbar across all elements while keeping full scrolling functionality */
-* {
-  box-sizing: border-box;
-  -ms-overflow-style: none !important;  /* IE and Edge */
-  scrollbar-width: none !important;  /* Firefox */
-}
-
+/* Hide scrollbar across all elements & document viewports while keeping full scrolling functionality */
+::-webkit-scrollbar,
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+#root::-webkit-scrollbar,
 *::-webkit-scrollbar {
   display: none !important;
   width: 0px !important;
   height: 0px !important;
   background: transparent !important;
+}
+
+* {
+  box-sizing: border-box;
+  -ms-overflow-style: none !important;  /* IE and Edge */
+  scrollbar-width: none !important;  /* Firefox */
 }
 
 /* Glassmorphism helpers */

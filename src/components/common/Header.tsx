@@ -42,42 +42,43 @@ export const Header: React.FC<HeaderProps> = ({ onOpenAddWish, onOpenAddTransact
 
   return (
     <header className="sticky top-0 z-30 w-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-1 sm:gap-2">
         
         {/* Brand & Logo */}
         <div 
           onClick={() => setActiveTab('dashboard')} 
-          className="flex items-center gap-2.5 cursor-pointer group"
+          className="flex items-center gap-1.5 sm:gap-2.5 cursor-pointer group shrink-0 min-w-0"
         >
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform">
-            <Sparkles className="w-5 h-5 animate-pulse" />
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform shrink-0">
+            <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 animate-pulse" />
           </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="font-extrabold text-xl tracking-tight bg-gradient-to-r from-emerald-600 via-teal-600 to-blue-600 dark:from-emerald-400 dark:via-teal-400 dark:to-blue-400 bg-clip-text text-transparent">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1 sm:gap-1.5">
+              <span className="font-extrabold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-emerald-600 via-teal-600 to-blue-600 dark:from-emerald-400 dark:via-teal-400 dark:to-blue-400 bg-clip-text text-transparent truncate">
                 WishPlan
               </span>
-              <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+              <span className="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider px-1 sm:px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 shrink-0">
                 PRO
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block truncate">
               {t.appTagline}
             </p>
           </div>
         </div>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           
           {/* Quick Action Button */}
           <div className="relative">
             <button
               onClick={() => setShowQuickMenu(!showQuickMenu)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-medium text-sm shadow-sm shadow-emerald-500/30 transition-all active:scale-95"
+              className="flex items-center justify-center p-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-medium text-xs sm:text-sm shadow-sm shadow-emerald-500/30 transition-all active:scale-95"
+              title={t.quickAdd}
             >
-              <PlusCircle className="w-4 h-4" />
-              <span className="hidden sm:inline">{t.quickAdd}</span>
+              <PlusCircle className="w-4 h-4 shrink-0" />
+              <span className="hidden sm:inline ml-1">{t.quickAdd}</span>
             </button>
 
             {showQuickMenu && (
@@ -114,7 +115,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenAddWish, onOpenAddTransact
           <button
             onClick={() => setDeviceMode(deviceMode === 'mobile' ? 'responsive' : 'mobile')}
             title={deviceMode === 'mobile' ? 'สลับเป็นมุมมอง Responsive Web' : 'สลับเป็นกรอบมือถือ Mobile App'}
-            className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors hidden md:flex items-center gap-1 text-xs font-medium border border-slate-200 dark:border-slate-700"
+            className="p-1.5 sm:p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors hidden md:flex items-center gap-1 text-xs font-medium border border-slate-200 dark:border-slate-700"
           >
             {deviceMode === 'mobile' ? (
               <>
@@ -133,17 +134,17 @@ export const Header: React.FC<HeaderProps> = ({ onOpenAddWish, onOpenAddTransact
           <button
             onClick={() => setLanguage(language === 'th' ? 'en' : 'th')}
             title="Switch Language / สลับภาษา"
-            className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1 text-xs font-bold"
+            className="p-1.5 sm:p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1 text-xs font-bold"
           >
-            <Globe className="w-4 h-4 text-slate-400" />
-            <span>{language.toUpperCase()}</span>
+            <Globe className="w-4 h-4 text-slate-400 shrink-0" />
+            <span className="hidden sm:inline">{language.toUpperCase()}</span>
           </button>
 
           {/* Theme Toggle */}
           <button
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
             title="Toggle Dark/Light Mode"
-            className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="p-1.5 sm:p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
           >
             {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-500" />}
           </button>
@@ -152,7 +153,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenAddWish, onOpenAddTransact
           <div className="relative">
             <button
               onClick={() => setShowNotifications(!showNotifications)}
-              className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors relative"
+              className="p-1.5 sm:p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors relative shrink-0"
             >
               <Bell className="w-4 h-4" />
               {unreadCount > 0 && (
@@ -169,15 +170,15 @@ export const Header: React.FC<HeaderProps> = ({ onOpenAddWish, onOpenAddTransact
 
           {/* User Profile Avatar */}
           {user ? (
-            <div className="relative">
+            <div className="relative shrink-0">
               <button
                 onClick={() => setShowUserMenu(!showUserMenu)}
-                className="flex items-center gap-2 p-1 rounded-full hover:ring-2 hover:ring-emerald-500 transition-all"
+                className="flex items-center gap-2 p-0.5 sm:p-1 rounded-full hover:ring-2 hover:ring-emerald-500 transition-all shrink-0"
               >
                 <img
                   src={user.avatar}
                   alt={user.name}
-                  className="w-8 h-8 rounded-full object-cover border border-emerald-400 shadow-sm"
+                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover border border-emerald-400 shadow-sm shrink-0"
                 />
               </button>
 
