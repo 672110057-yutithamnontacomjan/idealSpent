@@ -87,7 +87,7 @@ export const AppContent: React.FC = () => {
 
   return (
     <DeviceFrame>
-      <div className="min-h-full flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
+      <div className="min-h-full w-full max-w-full flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors overflow-x-hidden">
         
         {/* App Top Header */}
         <Header 
@@ -96,7 +96,7 @@ export const AppContent: React.FC = () => {
         />
 
         {/* Main Content Area */}
-        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-28 md:pb-6">
+        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-28 md:pb-6 overflow-x-hidden">
           {activeTab === 'dashboard' && (
             <DashboardView
               onOpenAddWish={() => setIsAddWishOpen(true)}

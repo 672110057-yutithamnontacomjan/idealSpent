@@ -18,7 +18,7 @@ export const DeviceFrame: React.FC<DeviceFrameProps> = ({ children }) => {
 
   if (deviceMode === 'responsive' || isRealMobile) {
     return (
-      <div className="w-full min-h-screen">
+      <div className="w-full max-w-full min-h-screen overflow-x-hidden">
         {children}
       </div>
     );
@@ -41,8 +41,8 @@ export const DeviceFrame: React.FC<DeviceFrameProps> = ({ children }) => {
           </div>
         </div>
 
-        {/* Inner Screen Scrollable Content */}
-        <div className="flex-1 overflow-y-auto relative custom-scrollbar">
+        {/* Inner Screen Scrollable Content without visible scrollbar */}
+        <div className="flex-1 overflow-y-auto overflow-x-hidden relative [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {children}
         </div>
 
