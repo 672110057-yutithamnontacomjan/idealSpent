@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { X, PlusCircle, ArrowDownLeft, ArrowUpRight, ScanLine, Loader2, Pencil } from 'lucide-react';
+import { X, PlusCircle, ArrowDownLeft, ArrowUpRight, ScanLine, Loader2, Pencil, PiggyBank } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Transaction, TransactionType, Category } from '../../types';
 import { extractSlipData } from '../../utils/slipOcr';
+import { formatCurrency } from '../../utils/calculations';
 
 interface AddTransactionModalProps {
   onClose: () => void;
@@ -24,7 +25,7 @@ const CATEGORIES: Category[] = [
 ];
 
 export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({ onClose, transaction }) => {
-  const { addTransaction, editTransaction, user, wishItems, t } = useApp();
+  const { addTransaction, editTransaction, depositToWishItem, user, wishItems, transactions, t } = useApp();
   const isEditMode = !!transaction;
 
   const [type, setType] = useState<TransactionType>(transaction?.type || 'expense');
@@ -67,6 +68,25 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({ onClos
     e.preventDefault();
     const num = typeof amount === 'number' ? amount : parseFloat(amount);
     if (!num || num <= 0) return;
+
+    if (type === 'saving') {
+      const totalIncome = transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+      const totalExpense = transactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+      const totalSaving = transactions.filter(t => t.type === 'saving').reduce((sum, t) => sum + t.amount, 0);
+      const effectiveIncome = Math.max(totalIncome, transactions.length === 0 ? (user?.monthlyIncome || 0) : totalIncome);
+      const availableBalance = Math.max(0, effectiveIncome - totalExpense - totalSaving);
+
+      if (num > availableBalance) {
+        alert(`ยอดเงินคงเหลือไม่เพียงพอสำหรับการออม (คงเหลือ ${formatCurrency(availableBalance, user?.currency)})`);
+        return;
+      }
+
+      if (!isEditMode && wishItemId) {
+        depositToWishItem(wishItemId, num, note.trim() || undefined);
+        onClose();
+        return;
+      }
+    }
 
     if (isEditMode && transaction) {
       editTransaction(transaction.id, {
@@ -135,8 +155,8 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({ onClos
             </label>
           </div>
 
-          {/* Type Selector (Expense, Income) */}
-          <div className="grid grid-cols-2 gap-2 p-1.5 bg-slate-100 dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700">
+          {/* Type Selector (Expense, Income, Saving) */}
+          <div className="grid grid-cols-3 gap-2 p-1.5 bg-slate-100 dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700">
             <button
               type="button"
               onClick={() => { setType('expense'); setCategory('Food'); }}
@@ -161,6 +181,19 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({ onClos
             >
               <ArrowDownLeft className="w-3.5 h-3.5" />
               <span>{t.typeIncome}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => { setType('saving'); setCategory('Other'); }}
+              className={`py-2 px-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 ${
+                type === 'saving'
+                  ? 'bg-purple-600 text-white shadow-md'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+              }`}
+            >
+              <PiggyBank className="w-3.5 h-3.5" />
+              <span>{t.deposit || 'ออมเงิน'}</span>
             </button>
           </div>
 

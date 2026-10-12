@@ -1,6 +1,10 @@
 import { supabase, } from './supabase';
 import { WishItem, Transaction, User, Category, Priority } from '../types';
 
+const isValidUUID = (str?: string | null): boolean =>
+  typeof str === 'string' &&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str);
+
 export const supabaseService = {
   // Auth
   async signUp(email: string, password: string, name: string, monthlyIncome: number = 0, monthlySavingsGoal: number = 0) {
@@ -225,6 +229,7 @@ export const supabaseService = {
 
   async depositToWishItem(userId: string, itemId: string, amount: number, currentSaved: number, price: number, note?: string) {
     if (!supabase) return;
+    if (!isValidUUID(itemId)) return;
     const newSaved = currentSaved + amount;
     const isCompleted = newSaved >= price;
 
@@ -276,12 +281,15 @@ export const supabaseService = {
         category: tx.category,
         date: tx.date,
         note: tx.note,
-        wish_item_id: tx.wishItemId || null,
+        wish_item_id: (tx.wishItemId && isValidUUID(tx.wishItemId)) ? tx.wishItemId : null,
       })
       .select()
       .single();
 
-    if (error) return null;
+    if (error) {
+      console.warn('Supabase createTransaction warning:', error);
+      return null;
+    }
     return data;
   },
 

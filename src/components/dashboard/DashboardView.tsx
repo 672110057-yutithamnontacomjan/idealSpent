@@ -66,8 +66,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   // Financial Metrics
   const totalIncome = transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
   const totalExpense = transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+  const totalSaving = transactions.filter(t => t.type === 'saving').reduce((s, t) => s + t.amount, 0);
   const totalSavings = wishItems.reduce((s, i) => s + i.savedAmount, 0);
-  const balance = totalIncome - totalExpense;
+  // Current Balance = รายรับ - รายจ่าย - เงินออม (เงินออมถูกตัดออกจากกระเป๋าจริง)
+  const balance = totalIncome - totalExpense - totalSaving;
 
   // Active & Near Completion Goals
   const activeGoals = wishItems.filter(i => (i.savedAmount < i.price) && !i.isCompleted);

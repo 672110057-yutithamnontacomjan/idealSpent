@@ -18,8 +18,18 @@ export const DepositModal: React.FC<DepositModalProps> = ({ item, onClose }) => 
 
   const remaining = Math.max(item.price - item.savedAmount, 0);
 
+  const totalIncome = transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+  const totalExpense = transactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+  const totalSaving = transactions.filter(t => t.type === 'saving').reduce((sum, t) => sum + t.amount, 0);
+  const effectiveIncome = Math.max(totalIncome, transactions.length === 0 ? (user?.monthlyIncome || 0) : totalIncome);
+  const availableBalance = Math.max(0, effectiveIncome - totalExpense - totalSaving);
+
   const handleQuickAdd = (value: number) => {
     setAmount((prev) => ((typeof prev === 'number' ? prev : 0) + value));
+  };
+
+  const handleSetExact = (value: number) => {
+    setAmount(value);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -27,13 +37,8 @@ export const DepositModal: React.FC<DepositModalProps> = ({ item, onClose }) => 
     const num = typeof amount === 'number' ? amount : parseFloat(amount);
     if (!num || num <= 0) return;
 
-    const totalIncome = transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
-    const totalExpense = transactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
-    const totalSaving = transactions.filter(t => t.type === 'saving').reduce((sum, t) => sum + t.amount, 0);
-    const availableBalance = totalIncome - totalExpense - totalSaving;
-
     if (num > availableBalance) {
-      alert(`ยอดเงินคงเหลือไม่เพียงพอ (คงเหลือ ${formatCurrency(availableBalance, user?.currency)})`);
+      alert(`ยอดเงินคงเหลือในกระเป๋าไม่เพียงพอ (คงเหลือ ${formatCurrency(availableBalance, user?.currency)}) กรุณาระบุจำนวนเงินใหม่อีกครั้ง`);
       return;
     }
 
@@ -77,9 +82,14 @@ export const DepositModal: React.FC<DepositModalProps> = ({ item, onClose }) => 
         {/* Form */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
-              จำนวนเงินที่ต้องการออม ({user?.currency || 'THB'})
-            </label>
+            <div className="flex justify-between items-center mb-1.5">
+              <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                จำนวนเงินที่ต้องการออม ({user?.currency || 'THB'})
+              </label>
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                คงเหลือในกระเป๋า: <strong className="text-emerald-600 dark:text-emerald-400 font-extrabold">{formatCurrency(availableBalance, user?.currency)}</strong>
+              </span>
+            </div>
             <div className="relative">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-lg">
                 ฿
@@ -99,9 +109,20 @@ export const DepositModal: React.FC<DepositModalProps> = ({ item, onClose }) => 
 
           {/* Quick Amount Chips */}
           <div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mb-2 font-medium">
-              เลือกจำนวนเงินด่วน:
-            </p>
+            <div className="flex justify-between items-center mb-2">
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                เลือกจำนวนเงินด่วน:
+              </p>
+              {remaining > 0 && remaining <= availableBalance && (
+                <button
+                  type="button"
+                  onClick={() => handleSetExact(remaining)}
+                  className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
+                >
+                  ออมให้ครบเป้าหมาย (+฿{remaining.toLocaleString()})
+                </button>
+              )}
+            </div>
             <div className="grid grid-cols-4 gap-2">
               {[500, 1000, 2000, 5000].map((val) => (
                 <button

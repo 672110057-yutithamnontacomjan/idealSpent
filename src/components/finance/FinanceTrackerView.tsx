@@ -44,9 +44,12 @@ export const FinanceTrackerView: React.FC<FinanceTrackerViewProps> = ({ onOpenAd
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, _setSelectedCategory] = useState<string>('all');
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
-  // Default เดือนปัจจุบัน เช่น '2026-10'
+  // Default เดือนปัจจุบัน หรือเดือนล่าสุดที่มีประวัติรายการ
   const currentMonth = new Date().toISOString().substring(0, 7);
-  const [selectedMonth, setSelectedMonth] = useState<string>(currentMonth);
+  const initialMonth = transactions.some(tx => tx.date.startsWith(currentMonth))
+    ? currentMonth
+    : (transactions[0]?.date.substring(0, 7) || currentMonth);
+  const [selectedMonth, setSelectedMonth] = useState<string>(initialMonth);
 
   // รายการเฉพาะเดือนที่เลือก
   const monthlyTransactions = selectedMonth === 'all'
@@ -67,8 +70,12 @@ export const FinanceTrackerView: React.FC<FinanceTrackerViewProps> = ({ onOpenAd
   const totalIncome = monthlyTransactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
   const totalExpense = monthlyTransactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
   const totalSavings = monthlyTransactions.filter(t => t.type === 'saving').reduce((s, t) => s + t.amount, 0);
-  // Balance = รายรับ - รายจ่าย - เงินออม (เงินออมก็คือเงินที่จ่ายออกจากกระเป๋าจริงๆ)
-  const balance = totalIncome - totalExpense - totalSavings;
+
+  // ยอดเงินคงเหลือจริงในกระเป๋าทั้งหมด (Overall Available Balance)
+  const allTimeIncome = transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+  const allTimeExpense = transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+  const allTimeSaving = transactions.filter(t => t.type === 'saving').reduce((s, t) => s + t.amount, 0);
+  const overallBalance = allTimeIncome - allTimeExpense - allTimeSaving;
 
   // หาเดือนทั้งหมดที่มีข้อมูล สำหรับ dropdown
   const availableMonths = Array.from(
@@ -174,7 +181,7 @@ export const FinanceTrackerView: React.FC<FinanceTrackerViewProps> = ({ onOpenAd
                   <Wallet className="w-4 h-4" />
                   <span>{t.currentBalance}</span>
                 </div>
-                <p className="text-xl sm:text-2xl font-black">{formatCurrency(balance, user?.currency)}</p>
+                <p className="text-xl sm:text-2xl font-black">{formatCurrency(overallBalance, user?.currency)}</p>
               </div>
 
               <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15">

@@ -639,6 +639,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setWishItems([]);
         setTransactions([]);
 
+        if (monthlyIncome > 0) {
+          addTransaction({
+            amount: monthlyIncome,
+            type: 'income',
+            category: 'Salary',
+            date: new Date().toISOString().split('T')[0],
+            note: 'เงินเดือนเริ่มต้นระบบ',
+          });
+        }
+
         addNotification({
           title: `🎉 ยินดีต้อนรับคุณ ${cleanName}`,
           message: 'บันทึกบัญชีลงใน Supabase สำเร็จแล้ว ข้อมูลจะซิงก์บนคลาวด์แบบเรียลไทม์!',
@@ -667,6 +677,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     setUser(newUser);
     localStorage.setItem('wishplan_user', JSON.stringify(newUser));
+
+    if (monthlyIncome > 0) {
+      addTransaction({
+        amount: monthlyIncome,
+        type: 'income',
+        category: 'Salary',
+        date: new Date().toISOString().split('T')[0],
+        note: 'เงินเดือนเริ่มต้นระบบ',
+      });
+    }
 
     return { success: true };
   };
@@ -770,9 +790,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     setWishItems(prev => [newItem, ...prev]);
 
+    let finalWishId = tempId;
     if (isSupabaseConfigured && user?.id && !user.id.startsWith('user-01')) {
       const dbRow = await supabaseService.createWishItem(user.id, itemData);
       if (dbRow) {
+        finalWishId = dbRow.id;
         setWishItems(prev => prev.map(i => i.id === tempId ? { ...i, id: dbRow.id } : i));
       }
     }
@@ -784,7 +806,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         category: itemData.category,
         date: new Date().toISOString().split('T')[0],
         note: `ออมเงินเปิดเป้าหมาย ${itemData.name}`,
-        wishItemId: newItem.id,
+        wishItemId: finalWishId,
       });
     }
 

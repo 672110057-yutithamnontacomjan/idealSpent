@@ -43,12 +43,13 @@ export const exportToExcel = (
   // 3. User Summary Sheet
   const totalIncome = transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
   const totalExpense = transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+  const totalSaving = transactions.filter(t => t.type === 'saving').reduce((s, t) => s + t.amount, 0);
   const totalSavings = wishItems.reduce((s, i) => s + i.savedAmount, 0);
 
   const summaryData = [
     { 'รายการ': 'ผู้ใช้งาน', 'ข้อมูล': user.name },
     { 'รายการ': 'อีเมล', 'ข้อมูล': user.email },
-    { 'รายการ': 'ยอดเงินคงเหลือ', 'ข้อมูล': totalIncome - totalExpense },
+    { 'รายการ': 'ยอดเงินคงเหลือ', 'ข้อมูล': totalIncome - totalExpense - totalSaving },
     { 'รายการ': 'รายรับรวม', 'ข้อมูล': totalIncome },
     { 'รายการ': 'รายจ่ายรวม', 'ข้อมูล': totalExpense },
     { 'รายการ': 'เงินออมรวมทุกเป้าหมาย', 'ข้อมูล': totalSavings },
@@ -88,6 +89,7 @@ export const exportToPDF = (
 
   const totalIncome = transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
   const totalExpense = transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+  const totalSaving = transactions.filter(t => t.type === 'saving').reduce((s, t) => s + t.amount, 0);
   const totalSavings = wishItems.reduce((s, i) => s + i.savedAmount, 0);
 
   // Summary Metrics Box
@@ -104,7 +106,7 @@ export const exportToPDF = (
   doc.setFontSize(11);
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(16, 185, 129);
-  doc.text(formatCurrency(totalIncome - totalExpense, user.currency), 20, 62);
+  doc.text(formatCurrency(totalIncome - totalExpense - totalSaving, user.currency), 20, 62);
   doc.setTextColor(37, 99, 235);
   doc.text(formatCurrency(totalIncome, user.currency), 65, 62);
   doc.setTextColor(239, 68, 68);
