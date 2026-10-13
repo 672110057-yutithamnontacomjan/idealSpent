@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { User } from '../../types';
+import { MyProgressSection } from '../gamification/MyProgressSection';
 
 export const ProfileView: React.FC = () => {
   const { 
@@ -99,6 +100,9 @@ export const ProfileView: React.FC = () => {
           <p className="text-xs text-slate-400 mt-0.5">{user?.email}</p>
         </div>
       </div>
+
+      {/* Gamification: My Progress, Level Roadmap & Badges */}
+      <MyProgressSection />
 
       {/* Profile & Financial Settings Form */}
       <form onSubmit={handleSaveProfile} className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">

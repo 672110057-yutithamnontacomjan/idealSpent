@@ -1,6 +1,6 @@
 /* eslint-disable react/purity */
 /* eslint-disable react-refresh/only-export-components */
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import confetti from 'canvas-confetti';
 import { 
   User, 
@@ -240,6 +240,7 @@ const DEFAULT_TRANSACTIONS: Transaction[] = [
 const DEFAULT_NOTIFICATIONS: AppNotification[] = [
   {
     id: 'notif-1',
+    userId: 'user-01',
     title: '🎉 บรรลุเป้าหมาย Sony Alpha A7 IV!',
     message: 'ยินดีด้วย! คุณเก็บเงินครบ 100% ฿28,000 สำหรับกล้อง Sony Alpha A7 IV แล้ว',
     type: 'success',
@@ -248,6 +249,7 @@ const DEFAULT_NOTIFICATIONS: AppNotification[] = [
   },
   {
     id: 'notif-2',
+    userId: 'user-01',
     title: '⚡ iPhone 18 Pro ใกล้ถึงเป้าหมายแล้ว',
     message: 'ความคืบหน้าถึง 70% แล้ว เหลืออีกเพียง ฿13,900 จะบรรลุเป้าหมาย',
     type: 'info',
@@ -256,6 +258,7 @@ const DEFAULT_NOTIFICATIONS: AppNotification[] = [
   },
   {
     id: 'notif-3',
+    userId: 'user-01',
     title: '💡 AI แนะนำประจำสัปดาห์',
     message: 'ลดรายจ่ายหมวดอาหารวันละ ฿50 จะช่วยให้ซื้อ iPhone ได้เร็วขึ้น 22 วัน',
     type: 'reminder',
@@ -263,6 +266,28 @@ const DEFAULT_NOTIFICATIONS: AppNotification[] = [
     read: true,
   },
 ];
+
+const loadUserNotifications = (targetUserId?: string | null): AppNotification[] => {
+  if (!targetUserId) return [];
+  const userKey = `wishplan_notifications_${targetUserId}`;
+  const saved = localStorage.getItem(userKey);
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed)) {
+        return parsed.filter((n: AppNotification) => !n.userId || n.userId === targetUserId);
+      }
+    } catch {
+      // ignore parsing error
+    }
+  }
+  // For demo account 'user-01', fallback to DEFAULT_NOTIFICATIONS
+  if (targetUserId === 'user-01') {
+    return DEFAULT_NOTIFICATIONS;
+  }
+  return [];
+};
+
 
 const DEFAULT_AI_CHAT: AIChatMessage[] = [
   {
@@ -379,8 +404,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   });
 
   const [notifications, setNotifications] = useState<AppNotification[]>(() => {
-    const saved = localStorage.getItem('wishplan_notifications');
-    return saved ? JSON.parse(saved) : DEFAULT_NOTIFICATIONS;
+    const savedUser = localStorage.getItem('wishplan_user');
+    if (!savedUser) return [];
+    try {
+      const parsed = JSON.parse(savedUser);
+      return loadUserNotifications(parsed?.id);
+    } catch {
+      return [];
+    }
   });
 
   const [aiChatMessages, setAiChatMessages] = useState<AIChatMessage[]>(() => {
@@ -420,8 +451,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [recurringExpenses]);
 
   useEffect(() => {
-    localStorage.setItem('wishplan_notifications', JSON.stringify(notifications));
-  }, [notifications]);
+    if (user?.id) {
+      localStorage.setItem(`wishplan_notifications_${user.id}`, JSON.stringify(notifications));
+    }
+  }, [notifications, user?.id]);
 
   useEffect(() => {
     localStorage.setItem('wishplan_aichat', JSON.stringify(aiChatMessages));
@@ -461,11 +494,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         supabaseService.getTransactions(session.user.id).then((txs) => {
           if (txs.length > 0) setTransactions(txs);
         });
+        setNotifications(loadUserNotifications(session.user.id));
       } else {
         // No active session in Supabase
         const saved = localStorage.getItem('wishplan_user');
         if (saved && JSON.parse(saved).id !== 'user-01') {
           setUser(null);
+          setNotifications([]);
           localStorage.removeItem('wishplan_user');
         }
       }
@@ -484,8 +519,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (items.length > 0) setWishItems(items);
         const txs = await supabaseService.getTransactions(session.user.id);
         if (txs.length > 0) setTransactions(txs);
+        setNotifications(loadUserNotifications(session.user.id));
       } else if (event === 'SIGNED_OUT') {
         setUser(null);
+        setWishItems([]);
+        setTransactions([]);
+        setNotifications([]);
         localStorage.removeItem('wishplan_user');
       }
     });
@@ -556,6 +595,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           const txs = await supabaseService.getTransactions(res.data.user.id);
           setTransactions(txs);
 
+          // Load notifications strictly for this user
+          setNotifications(loadUserNotifications(res.data.user.id));
+
           return { success: true };
         }
       } catch (err: any) {
@@ -572,6 +614,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       };
       setUser(loggedUser);
       localStorage.setItem('wishplan_user', JSON.stringify(loggedUser));
+      setNotifications(loadUserNotifications(loggedUser.id));
       return { success: true };
     }
 
@@ -587,6 +630,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     localStorage.setItem('wishplan_user', JSON.stringify(DEFAULT_USER));
     localStorage.setItem('wishplan_wish_items', JSON.stringify(DEFAULT_WISH_ITEMS));
     localStorage.setItem('wishplan_transactions', JSON.stringify(DEFAULT_TRANSACTIONS));
+    localStorage.setItem('wishplan_notifications_user-01', JSON.stringify(DEFAULT_NOTIFICATIONS));
   };
 
   const register = async (name: string, email: string, password?: string, monthlyIncome: number = 0, monthlySavingsGoal: number = 0): Promise<{ success: boolean; error?: string }> => {
@@ -638,6 +682,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         // Start with clean items/transactions for new Supabase user
         setWishItems([]);
         setTransactions([]);
+        setNotifications([]);
 
         if (monthlyIncome > 0) {
           addTransaction({
@@ -649,11 +694,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           });
         }
 
-        addNotification({
+        const welcomeNotif: AppNotification = {
+          id: `notif-${Date.now()}`,
+          userId: userId,
           title: `🎉 ยินดีต้อนรับคุณ ${cleanName}`,
           message: 'บันทึกบัญชีลงใน Supabase สำเร็จแล้ว ข้อมูลจะซิงก์บนคลาวด์แบบเรียลไทม์!',
           type: 'success',
-        });
+          date: new Date().toISOString().split('T')[0],
+          read: false,
+        };
+        setNotifications([welcomeNotif]);
+        localStorage.setItem(`wishplan_notifications_${userId}`, JSON.stringify([welcomeNotif]));
 
         return { success: true };
       }
@@ -677,6 +728,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     setUser(newUser);
     localStorage.setItem('wishplan_user', JSON.stringify(newUser));
+    setWishItems([]);
+    setTransactions([]);
+    setNotifications([]);
 
     if (monthlyIncome > 0) {
       addTransaction({
@@ -687,6 +741,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         note: 'เงินเดือนเริ่มต้นระบบ',
       });
     }
+
+    const localWelcomeNotif: AppNotification = {
+      id: `notif-${Date.now()}`,
+      userId: userId,
+      title: `🎉 ยินดีต้อนรับคุณ ${cleanName}`,
+      message: 'เริ่มต้นวางแผนการเงินและออมเงินเพื่อเป้าหมายของคุณ!',
+      type: 'success',
+      date: new Date().toISOString().split('T')[0],
+      read: false,
+    };
+    setNotifications([localWelcomeNotif]);
+    localStorage.setItem(`wishplan_notifications_${userId}`, JSON.stringify([localWelcomeNotif]));
 
     return { success: true };
   };
@@ -754,9 +820,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setUser(null);
     setWishItems([]);
     setTransactions([]);
+    setNotifications([]);
     localStorage.removeItem('wishplan_user');
     localStorage.removeItem('wishplan_wish_items');
     localStorage.removeItem('wishplan_transactions');
+    localStorage.removeItem('wishplan_notifications');
   };
 
   const updateUser = async (data: Partial<User>) => {
@@ -1132,12 +1200,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const clearNotifications = () => {
     setNotifications([]);
+    if (user?.id) {
+      localStorage.removeItem(`wishplan_notifications_${user.id}`);
+    }
+    localStorage.removeItem('wishplan_notifications');
   };
 
   const addNotification = (notif: Omit<AppNotification, 'id' | 'date' | 'read'>) => {
+    if (!user) return;
     const newNotif: AppNotification = {
       ...notif,
-      id: `notif-${Date.now()}`,
+      id: `notif-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+      userId: user.id,
       date: new Date().toISOString().split('T')[0],
       read: false,
     };
@@ -1252,6 +1326,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setAiChatMessages(DEFAULT_AI_CHAT);
   };
 
+  const filteredNotifications = useMemo(() => {
+    if (!user) return [];
+    return notifications.filter(n => {
+      if (n.userId) return n.userId === user.id;
+      // Legacy notifications without userId are only shown to demo user-01
+      return user.id === 'user-01';
+    });
+  }, [notifications, user]);
+
   const t = translations[language] || translations.th;
 
   return (
@@ -1261,7 +1344,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         isAuthenticated: !!user,
         wishItems,
         transactions,
-        notifications,
+        notifications: filteredNotifications,
         aiChatMessages,
         deviceMode,
         activeTab,

@@ -129,12 +129,6 @@ export const AuthModal: React.FC = () => {
     }
   };
 
-  const handleSocialLogin = async (provider: string) => {
-    setIsLoading(true);
-    await login(`${provider.toLowerCase()}User@wishplan.app`, 'demo123456');
-    setIsLoading(false);
-  };
-
   return (
     <div className="min-h-screen py-8 flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden transition-all">
@@ -446,36 +440,6 @@ export const AuthModal: React.FC = () => {
               </button>
             </form>
           )}
-
-          {/* Social Logins */}
-          <div className="space-y-2 pt-1">
-            <p className="text-center text-[11px] text-slate-400 font-medium">
-              {t.orLoginWith}
-            </p>
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => handleSocialLogin('Google')}
-                className="py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/80 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <span>Google</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSocialLogin('Apple')}
-                className="py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/80 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <span>Apple</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSocialLogin('Facebook')}
-                className="py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/80 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <span>Facebook</span>
-              </button>
-            </div>
-          </div>
 
         </div>
 

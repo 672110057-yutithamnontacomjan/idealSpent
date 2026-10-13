@@ -68,6 +68,7 @@ export interface Transaction {
 
 export interface AppNotification {
   id: string;
+  userId?: string;
   title: string;
   message: string;
   type: 'info' | 'success' | 'warning' | 'reminder';

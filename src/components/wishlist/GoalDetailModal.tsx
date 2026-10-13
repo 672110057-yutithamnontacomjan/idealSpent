@@ -16,6 +16,7 @@ import {
 import { useApp } from '../../context/AppContext';
 import { WishItem } from '../../types';
 import { calculateRequiredSavings, calculateEstimatedDate, formatCurrency } from '../../utils/calculations';
+import { MilestoneTimeline } from '../gamification/MilestoneTimeline';
 
 interface GoalDetailModalProps {
   item: WishItem | null;
@@ -144,6 +145,9 @@ export const GoalDetailModal: React.FC<GoalDetailModalProps> = ({
               </div>
             )}
           </div>
+
+          {/* Gamification Milestone Timeline */}
+          <MilestoneTimeline percentage={stats.percentage} />
 
           {/* Smart Financial Calculations Grid */}
           <div>

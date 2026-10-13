@@ -31,6 +31,7 @@ import {
 import { useApp } from '../../context/AppContext';
 import { WishItem } from '../../types';
 import { calculateRequiredSavings, generateAISuggestions, formatCurrency } from '../../utils/calculations';
+import { GamificationCard } from '../gamification/GamificationCard';
 
 interface DashboardViewProps {
   onOpenAddWish: () => void;
@@ -233,6 +234,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </div>
       )}
+
+      {/* Gamification Hub: Level, Streak, Badges & Weekly Challenge */}
+      <GamificationCard />
 
       {/* Level 1 Feature Highlights: Budgets, Subscriptions & Smart Split */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
