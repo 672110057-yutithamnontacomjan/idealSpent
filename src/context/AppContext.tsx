@@ -16,6 +16,7 @@ import {
 import { translations } from '../utils/translations';
 import { supabase, isSupabaseConfigured, configureSupabase } from '../lib/supabase';
 import { supabaseService } from '../lib/supabaseService';
+import { askGemini, getGeminiApiKey, setGeminiApiKey, isGeminiConfigured } from '../lib/geminiService';
 
 interface AppContextType {
   user: User | null;
@@ -73,8 +74,12 @@ interface AppContextType {
   clearNotifications: () => void;
   addNotification: (notif: Omit<AppNotification, 'id' | 'date' | 'read'>) => void;
   
-  // AI Chat
-  sendAIChatMessage: (message: string) => void;
+  // AI Chat & Gemini
+  isAILoading: boolean;
+  geminiApiKey: string;
+  setGeminiKey: (key: string) => void;
+  isGeminiActive: boolean;
+  sendAIChatMessage: (message: string) => Promise<void> | void;
   clearAIChat: () => void;
   
   // Data Backup
@@ -418,6 +423,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const saved = localStorage.getItem('wishplan_aichat');
     return saved ? JSON.parse(saved) : DEFAULT_AI_CHAT;
   });
+
+  const [isAILoading, setIsAILoading] = useState<boolean>(false);
+  const [geminiApiKey, setGeminiKeyState] = useState<string>(() => getGeminiApiKey());
+
+  const setGeminiKey = (key: string) => {
+    setGeminiApiKey(key);
+    setGeminiKeyState(key.trim());
+  };
+
+  const isGeminiActive = isGeminiConfigured() || !!geminiApiKey;
 
   const [deviceMode, setDeviceMode] = useState<'mobile' | 'responsive'>(() => {
     const saved = localStorage.getItem('wishplan_device_mode');
@@ -1218,7 +1233,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setNotifications(prev => [newNotif, ...prev]);
   };
 
-  const sendAIChatMessage = (userText: string) => {
+  const sendAIChatMessage = async (userText: string) => {
     const userMsg: AIChatMessage = {
       id: `msg-${Date.now()}`,
       sender: 'user',
@@ -1226,60 +1241,40 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       timestamp: new Date().toISOString(),
     };
 
-    setAiChatMessages(prev => [...prev, userMsg]);
+    const updated = [...aiChatMessages, userMsg];
+    setAiChatMessages(updated);
+    setIsAILoading(true);
 
-    // AI intelligent contextual response generation
-    setTimeout(() => {
-      let aiResponseText = '';
-      let suggestions: string[] = [];
-
-      const lower = userText.toLowerCase();
-      const activeGoals = wishItems.filter(i => !i.isCompleted);
-      const topGoal = activeGoals[0];
-
-      if (lower.includes('iphone') || lower.includes('18')) {
-        const item = wishItems.find(i => i.name.includes('iPhone')) || topGoal;
-        if (item) {
-          const remaining = item.price - item.savedAmount;
-          aiResponseText = `สำหรับ **${item.name}** (ราคา ฿${item.price.toLocaleString()}):
-- ขณะนี้คุณออมไปแล้ว ฿${item.savedAmount.toLocaleString()} (${Math.round((item.savedAmount / item.price) * 100)}%)
-- ขาดอีกเพียง ฿${remaining.toLocaleString()}
-💡 **กลยุทธ์แนะนำของ AI:**
-1. หากออมวันละ ฿150 จะได้ของภายใน **${Math.ceil(remaining / 150)} วัน**
-2. หากตัดค่าเครื่องดื่ม/กาแฟวันละ ฿60 จะช่วยให้ได้ของเร็วขึ้นกว่าเป้าหมายเดิม **${Math.round(remaining / 300)} วัน**!`;
-        }
-        suggestions = ['คำนวณเงินออมต่อเดือนให้หน่อย', 'ดูเป้าหมายถัดไป', 'วิธีคุมงบช้อปปิ้ง'];
-      } else if (lower.includes('อาหาร') || lower.includes('food') || lower.includes('ลดรายจ่าย')) {
-        aiResponseText = `🥗 **เคล็ดลับการบริหารค่าอาหารและเครื่องดื่ม:**
-1. **เตรียมอาหารทานเอง 2-3 มื้อ/สัปดาห์**: ประหยัดได้ประมาณ ฿1,200 - ฿2,000 ต่อเดือน
-2. **ลดการสั่ง Delivery ช่วงมื้อเย็น**: ประหยัดค่าส่งและค่าบริการส่วนต่างได้ ฿500 - ฿800
-3. **พกกระบอกน้ำ/ชงกาแฟเอง**: ประหยัดได้วันละ ฿50-80 หรือเดือนละ ฿1,500+ นำเงินก้อนนี้โอนเข้า Wishlist ทันทีแบบ Rule-based saving!`;
-        suggestions = ['จำลองการลดค่าใช้จ่าย', 'ดูสถิติรายจ่ายของฉัน', 'ตั้งเป้าหมายออมรายเดือน'];
-      } else if (lower.includes('50/30/20') || lower.includes('งบประมาณ') || lower.includes('budget')) {
-        const income = user?.monthlyIncome || 45000;
-        aiResponseText = `📊 **สัดส่วนการเงิน 50/30/20 สำหรับรายได้ ฿${income.toLocaleString()}:**
-1. 🏠 **Needs (จำเป็น 50%) = ฿${(income * 0.5).toLocaleString()}**: ค่าที่พัก, ค่าน้ำไฟ, ค่าเดินทาง, อาหารมื้อหลัก
-2. 🛍️ **Wants (ความต้องการ 30%) = ฿${(income * 0.3).toLocaleString()}**: ช้อปปิ้ง, บันเทิง, กินข้าวนอกบ้าน
-3. 💰 **Savings & Goals (เงินออมและเป้าหมาย 20%) = ฿${(income * 0.2).toLocaleString()}**: ออมฉุกเฉิน และเติมเข้า Wishlist สม่ำเสมอทุกต้นเดือน!`;
-        suggestions = ['ปรับเป้าหมายเงินออมต่อเดือน', 'วิธีสะสมเงินฉุกเฉิน 6 เดือน', 'บันทึกรายรับใหม่'];
-      } else {
-        aiResponseText = `ขอบคุณสำหรับคำถามครับ! จากการวิเคราะห์ข้อมูลการเงินของคุณ:
-- คุณมีเป้าหมายที่กำลังเก็บเงินอยู่ **${activeGoals.length} รายการ**
-- รวมยอดเงินที่ต้องเก็บเพิ่ม: **฿${activeGoals.reduce((s, i) => s + (i.price - i.savedAmount), 0).toLocaleString()}**
-💡 **คำแนะนำที่ดีที่สุดตอนนี้:** แนะนำให้เน้นเติมเงินเข้าเป้าหมายที่มีความสำคัญสูง (High Priority) ให้สำเร็จเป็นชิ้นๆ เพื่อสร้างกำลังใจ (Snowball Savings Method) ครับ!`;
-        suggestions = ['ช่วยคำนวณเป้าหมายสูงสุด', 'แนะนำการออมเงินแบบ Snowball', 'ส่งออกรายงานการเงิน'];
-      }
+    try {
+      const res = await askGemini(userText, updated, {
+        user,
+        wishItems,
+        transactions,
+        categoryBudgets,
+        recurringExpenses,
+      });
 
       const aiMsg: AIChatMessage = {
         id: `msg-${Date.now()}`,
         sender: 'ai',
-        text: aiResponseText,
+        text: res.text,
         timestamp: new Date().toISOString(),
-        suggestions,
+        suggestions: res.suggestions,
       };
 
       setAiChatMessages(prev => [...prev, aiMsg]);
-    }, 600);
+    } catch (err: any) {
+      const fallbackMsg: AIChatMessage = {
+        id: `msg-${Date.now()}`,
+        sender: 'ai',
+        text: `ขออภัยครับ เกิดข้อผิดพลาดในการประมวลผล: ${err.message || 'กรุณาลองใหม่อีกครั้ง'}`,
+        timestamp: new Date().toISOString(),
+        suggestions: ['คำนวณเงินออมต่อวัน', 'ดูสถิติรายจ่าย', 'วิธีคุมงบประมาณ'],
+      };
+      setAiChatMessages(prev => [...prev, fallbackMsg]);
+    } finally {
+      setIsAILoading(false);
+    }
   };
 
   const clearAIChat = () => {
@@ -1381,6 +1376,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         markNotificationAsRead,
         clearNotifications,
         addNotification,
+        isAILoading,
+        geminiApiKey,
+        setGeminiKey,
+        isGeminiActive,
         sendAIChatMessage,
         clearAIChat,
         exportDataJSON,

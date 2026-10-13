@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "list-models": "node scripts/list-models.mjs",
     "mobile": "cd mobile && npx expo start",
     "mobile:tunnel": "cd mobile && npx expo start --tunnel"
   },
