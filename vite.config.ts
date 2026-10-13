@@ -1,7 +1,8 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-import { proxyGenerateContent, proxyListModels } from './api/_geminiService.ts';
+import { proxyGenerateContent } from './api/gemini.ts';
+import { proxyListModels } from './api/list-models.ts';
 
 function geminiDevProxyPlugin(env: Record<string, string>): Plugin {
   return {

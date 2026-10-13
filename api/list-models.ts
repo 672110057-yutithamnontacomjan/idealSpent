@@ -1,4 +1,42 @@
-import { proxyListModels } from './_geminiService.ts';
+export async function proxyListModels(customApiKey?: string) {
+  const apiKey = (customApiKey || process.env.GEMINI_API_KEY || '').trim();
+
+  if (!apiKey) {
+    return {
+      success: false as const,
+      error: {
+        type: 'NO_API_KEY',
+        code: 401,
+        message: 'ยังไม่ได้ระบุ GEMINI_API_KEY บนเซิร์ฟเวอร์',
+      },
+    };
+  }
+
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
+    if (!res.ok) {
+      const errJson: any = await res.json().catch(() => ({}));
+      return {
+        success: false as const,
+        error: {
+          code: res.status,
+          message: errJson?.error?.message || res.statusText,
+        },
+      };
+    }
+
+    const data = await res.json();
+    return { success: true as const, data };
+  } catch (err: any) {
+    return {
+      success: false as const,
+      error: {
+        code: 0,
+        message: err?.message || String(err),
+      },
+    };
+  }
+}
 
 export default async function handler(req: any, res: any) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -11,7 +49,7 @@ export default async function handler(req: any, res: any) {
     return;
   }
 
-  const customKey = req.headers['x-gemini-api-key'] as string | undefined;
+  const customKey = (req.headers && (req.headers['x-gemini-api-key'] || req.headers['X-Gemini-Api-Key'])) as string | undefined;
   const result = await proxyListModels(customKey);
 
   res.setHeader('Content-Type', 'application/json');
