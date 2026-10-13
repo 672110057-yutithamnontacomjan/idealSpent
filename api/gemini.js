@@ -1,13 +1,13 @@
-function getGeminiModelConfig(): string {
+function getGeminiModelConfig() {
   return process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 }
 
-function getGeminiApiKey(customKey?: string): string {
+function getGeminiApiKey(customKey) {
   return (customKey || process.env.GEMINI_API_KEY || '').trim();
 }
 
-function classifyGeminiError(status: number, rawMessage: string, model: string) {
-  const msgLower = rawMessage.toLowerCase();
+function classifyGeminiError(status, rawMessage, model) {
+  const msgLower = (rawMessage || '').toLowerCase();
 
   if (
     status === 404 ||
@@ -73,20 +73,12 @@ function classifyGeminiError(status: number, rawMessage: string, model: string) 
   };
 }
 
-export async function proxyGenerateContent(
-  payload: {
-    contents: any[];
-    systemInstruction?: any;
-    generationConfig?: any;
-    model?: string;
-  },
-  customApiKey?: string
-) {
+export async function proxyGenerateContent(payload, customApiKey) {
   const apiKey = getGeminiApiKey(customApiKey);
 
   if (!apiKey) {
     return {
-      success: false as const,
+      success: false,
       error: {
         type: 'NO_API_KEY',
         code: 401,
@@ -95,12 +87,12 @@ export async function proxyGenerateContent(
     };
   }
 
-  const primaryModel = payload.model || getGeminiModelConfig();
+  const primaryModel = payload?.model || getGeminiModelConfig();
   const candidateModels = [primaryModel, 'gemini-3.5-flash', 'gemini-3.8-flash'].filter(
     (m, i, arr) => arr.indexOf(m) === i
   );
 
-  let lastClassifiedError: any = null;
+  let lastClassifiedError = null;
 
   for (const currentModel of candidateModels) {
     try {
@@ -109,31 +101,31 @@ export async function proxyGenerateContent(
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          contents: payload.contents,
-          systemInstruction: payload.systemInstruction,
-          generationConfig: payload.generationConfig,
+          contents: payload?.contents || [],
+          systemInstruction: payload?.systemInstruction,
+          generationConfig: payload?.generationConfig,
         }),
       });
 
       if (res.ok) {
         const data = await res.json();
         return {
-          success: true as const,
+          success: true,
           data,
           modelUsed: currentModel,
           fallbackUsed: currentModel !== primaryModel,
         };
       }
 
-      const errJson: any = await res.json().catch(() => ({}));
+      const errJson = await res.json().catch(() => ({}));
       const rawMsg = errJson?.error?.message || `HTTP ${res.status}`;
       const classified = classifyGeminiError(res.status, rawMsg, currentModel);
       lastClassifiedError = classified;
 
       if (classified.type === 'INVALID_API_KEY' || classified.type === 'QUOTA_EXCEEDED') {
-        return { success: false as const, error: classified };
+        return { success: false, error: classified };
       }
-    } catch (netErr: any) {
+    } catch (netErr) {
       lastClassifiedError = {
         type: 'API_ERROR',
         code: 0,
@@ -145,7 +137,7 @@ export async function proxyGenerateContent(
   }
 
   return {
-    success: false as const,
+    success: false,
     error: lastClassifiedError || {
       type: 'API_ERROR',
       code: 500,
@@ -154,7 +146,7 @@ export async function proxyGenerateContent(
   };
 }
 
-async function parseBody(req: any): Promise<any> {
+async function parseBody(req) {
   if (req.body !== undefined && req.body !== null) {
     if (typeof req.body === 'string') {
       try { return JSON.parse(req.body); } catch { return {}; }
@@ -167,7 +159,7 @@ async function parseBody(req: any): Promise<any> {
 
   return new Promise((resolve) => {
     let data = '';
-    req.on('data', (chunk: any) => { data += chunk; });
+    req.on('data', (chunk) => { data += chunk; });
     req.on('end', () => {
       try { resolve(data ? JSON.parse(data) : {}); } catch { resolve({}); }
     });
@@ -175,7 +167,7 @@ async function parseBody(req: any): Promise<any> {
   });
 }
 
-export default async function handler(req: any, res: any) {
+export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-gemini-api-key');
@@ -195,7 +187,7 @@ export default async function handler(req: any, res: any) {
 
   try {
     const body = await parseBody(req);
-    const customKey = (req.headers && (req.headers['x-gemini-api-key'] || req.headers['X-Gemini-Api-Key'])) as string | undefined;
+    const customKey = (req.headers && (req.headers['x-gemini-api-key'] || req.headers['X-Gemini-Api-Key']));
     const result = await proxyGenerateContent(body || {}, customKey);
 
     res.setHeader('Content-Type', 'application/json');
@@ -211,7 +203,7 @@ export default async function handler(req: any, res: any) {
       modelUsed: result.modelUsed,
       fallbackUsed: result.fallbackUsed,
     }));
-  } catch (err: any) {
+  } catch (err) {
     console.error('[API Gemini Error]:', err);
     res.statusCode = 500;
     res.setHeader('Content-Type', 'application/json');

@@ -1,9 +1,9 @@
-export async function proxyListModels(customApiKey?: string) {
+export async function proxyListModels(customApiKey) {
   const apiKey = (customApiKey || process.env.GEMINI_API_KEY || '').trim();
 
   if (!apiKey) {
     return {
-      success: false as const,
+      success: false,
       error: {
         type: 'NO_API_KEY',
         code: 401,
@@ -15,9 +15,9 @@ export async function proxyListModels(customApiKey?: string) {
   try {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
     if (!res.ok) {
-      const errJson: any = await res.json().catch(() => ({}));
+      const errJson = await res.json().catch(() => ({}));
       return {
-        success: false as const,
+        success: false,
         error: {
           code: res.status,
           message: errJson?.error?.message || res.statusText,
@@ -26,10 +26,10 @@ export async function proxyListModels(customApiKey?: string) {
     }
 
     const data = await res.json();
-    return { success: true as const, data };
-  } catch (err: any) {
+    return { success: true, data };
+  } catch (err) {
     return {
-      success: false as const,
+      success: false,
       error: {
         code: 0,
         message: err?.message || String(err),
@@ -38,7 +38,7 @@ export async function proxyListModels(customApiKey?: string) {
   }
 }
 
-export default async function handler(req: any, res: any) {
+export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-gemini-api-key');
@@ -49,7 +49,7 @@ export default async function handler(req: any, res: any) {
     return;
   }
 
-  const customKey = (req.headers && (req.headers['x-gemini-api-key'] || req.headers['X-Gemini-Api-Key'])) as string | undefined;
+  const customKey = (req.headers && (req.headers['x-gemini-api-key'] || req.headers['X-Gemini-Api-Key']));
   const result = await proxyListModels(customKey);
 
   res.setHeader('Content-Type', 'application/json');
