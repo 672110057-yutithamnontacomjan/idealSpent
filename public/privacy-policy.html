@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy – WishPlan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --emerald: #059669;
+      --emerald-dark: #064e3b;
+      --emerald-light: #d1fae5;
+      --gold: #f59e0b;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Kanit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+    }
+
+    /* Hero Header */
+    header {
+      background: linear-gradient(135deg, var(--emerald-dark) 0%, var(--emerald) 60%, #10b981 100%);
+      color: white;
+      padding: 60px 24px 80px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .header-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+      display: block;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.3));
+    }
+
+    header h1 {
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      font-size: 16px;
+      opacity: 0.85;
+      font-weight: 400;
+      font-family: 'Kanit', sans-serif;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 100px;
+      padding: 6px 18px;
+      font-size: 13px;
+      margin-top: 16px;
+      font-weight: 500;
+    }
+
+    /* Main content */
+    main {
+      max-width: 800px;
+      margin: -40px auto 60px;
+      padding: 0 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 4px 32px rgba(0,0,0,0.08);
+      padding: 40px;
+      margin-bottom: 24px;
+      border: 1px solid var(--border);
+      transition: box-shadow 0.2s;
+    }
+
+    .card:hover {
+      box-shadow: 0 8px 48px rgba(5, 150, 105, 0.12);
+    }
+
+    .section-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--emerald-light);
+      color: var(--emerald-dark);
+      border-radius: 100px;
+      padding: 4px 14px 4px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+    }
+
+    .section-badge .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+
+    h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--emerald-dark);
+      margin-bottom: 16px;
+    }
+
+    p {
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      font-size: 15px;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    ul li {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    ul li:last-child { border-bottom: none; }
+
+    ul li::before {
+      content: '✓';
+      color: var(--emerald);
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .highlight-box {
+      background: linear-gradient(135deg, var(--emerald-light), #ecfdf5);
+      border-left: 4px solid var(--emerald);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin: 16px 0;
+    }
+
+    .highlight-box p {
+      color: var(--emerald-dark);
+      font-weight: 500;
+      margin: 0;
+    }
+
+    .contact-card {
+      background: linear-gradient(135deg, var(--emerald-dark), var(--emerald));
+      color: white;
+      border-radius: 16px;
+      padding: 28px;
+      text-align: center;
+    }
+
+    .contact-card h2 { color: white; }
+    .contact-card p { color: rgba(255,255,255,0.8); }
+
+    .contact-card a {
+      display: inline-block;
+      margin-top: 12px;
+      background: rgba(255,255,255,0.2);
+      color: white;
+      text-decoration: none;
+      padding: 10px 24px;
+      border-radius: 100px;
+      font-weight: 600;
+      border: 1px solid rgba(255,255,255,0.3);
+      transition: all 0.2s;
+    }
+
+    .contact-card a:hover {
+      background: rgba(255,255,255,0.35);
+    }
+
+    .date-chip {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 20px 0 0;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 32px 20px;
+      background: var(--emerald-dark);
+      color: rgba(255,255,255,0.6);
+      font-size: 13px;
+    }
+
+    footer strong { color: #6ee7b7; }
+
+    @media (max-width: 600px) {
+      .card { padding: 24px 20px; }
+      header { padding: 48px 20px 72px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="header-icon">🐷✨</span>
+  <h1>นโยบายความเป็นส่วนตัว</h1>
+  <p>Privacy Policy – WishPlan Application</p>
+  <span class="badge">🔒 ข้อมูลของคุณปลอดภัยกับเรา</span>
+</header>
+
+<main>
+
+  <!-- Intro Card -->
+  <div class="card">
+    <div class="section-badge"><span class="dot"></span>บทนำ</div>
+    <h2>เกี่ยวกับ WishPlan</h2>
+    <p>
+      WishPlan ("แอปพลิเคชัน", "เรา") เป็นแอปพลิเคชันสำหรับช่วยผู้ใช้วางแผนการเงิน ติดตามเป้าหมายการออม
+      และบริหารจัดการรายรับรายจ่ายอย่างเป็นระบบ
+    </p>
+    <p>
+      นโยบายความเป็นส่วนตัวนี้อธิบายว่าเราเก็บรวบรวม ใช้ และปกป้องข้อมูลของคุณอย่างไร
+      เมื่อคุณใช้งานแอปพลิเคชัน WishPlan กรุณาอ่านนโยบายนี้อย่างละเอียด
+    </p>
+    <div class="highlight-box">
+      <p>⚡ เราให้ความสำคัญกับความเป็นส่วนตัวของคุณสูงสุด และไม่เคยขายข้อมูลส่วนตัวของคุณให้กับบุคคลที่สาม</p>
+    </div>
+  </div>
+
+  <!-- Data Collected -->
+  <div class="card">
+    <div class="section-badge"><span class="dot"></span>ข้อมูลที่เก็บรวบรวม</div>
+    <h2>ข้อมูลที่เราเก็บรวบรวม</h2>
+    <p>เราเก็บรวบรวมข้อมูลเฉพาะที่จำเป็นสำหรับการให้บริการเท่านั้น:</p>
+    <ul>
+      <li>ข้อมูลบัญชี: ชื่อผู้ใช้, อีเมล, รหัสผ่าน (เข้ารหัสด้วย bcrypt)</li>
+      <li>ข้อมูลทางการเงิน: รายการรายรับ-รายจ่าย, เป้าหมายการออม, งบประมาณ ที่คุณบันทึกเข้ามาเอง</li>
+      <li>ข้อมูลการตั้งค่า: สกุลเงิน, ภาษา, ธีม, เป้าหมายการออมรายเดือน</li>
+      <li>ข้อมูลเซสชัน: Token สำหรับการยืนยันตัวตน (เก็บใน AsyncStorage บนเครื่องของคุณ)</li>
+    </ul>
+  </div>
+
+  <!-- Data Usage -->
+  <div class="card">
+    <div class="section-badge"><span class="dot"></span>การใช้ข้อมูล</div>
+    <h2>วัตถุประสงค์การใช้ข้อมูล</h2>
+    <ul>
+      <li>ให้บริการฟีเจอร์ติดตามการเงินและเป้าหมายการออม</li>
+      <li>คำนวณและแสดงผลสถิติการเงินส่วนตัวของคุณ</li>
+      <li>ให้คำแนะนำจาก AI Financial Advisor โดยอ้างอิงข้อมูลของคุณ</li>
+      <li>ส่งการแจ้งเตือนที่เกี่ยวข้องกับเป้าหมายและบิลรายเดือน (ถ้าเปิดใช้งาน)</li>
+      <li>ปรับปรุงและพัฒนาแอปพลิเคชัน</li>
+    </ul>
+  </div>
+
+  <!-- Data Storage -->
+  <div class="card">
+    <div class="section-badge"><span class="dot"></span>การจัดเก็บข้อมูล</div>
+    <h2>วิธีการจัดเก็บและปกป้องข้อมูล</h2>
+    <ul>
+      <li>ข้อมูลถูกจัดเก็บบน Supabase (PostgreSQL) ที่มีระบบรักษาความปลอดภัยระดับ Enterprise</li>
+      <li>การส่งข้อมูลทั้งหมดเข้ารหัสด้วย HTTPS / TLS</li>
+      <li>รหัสผ่านถูก Hash ก่อนจัดเก็บ ไม่มีการเก็บรหัสผ่านในรูปแบบ Plain Text</li>
+      <li>ข้อมูลของคุณถูกแยกจากผู้ใช้คนอื่นด้วย Row Level Security (RLS)</li>
+      <li>ไม่มีการแชร์หรือขายข้อมูลส่วนตัวให้บุคคลที่สาม</li>
+    </ul>
+  </div>
+
+  <!-- Third Party -->
+  <div class="card">
+    <div class="section-badge"><span class="dot"></span>บุคคลที่สาม</div>
+    <h2>บริการของบุคคลที่สาม</h2>
+    <p>แอปพลิเคชันใช้บริการของบุคคลที่สามดังนี้:</p>
+    <ul>
+      <li><strong>Supabase</strong> – ฐานข้อมูลและการยืนยันตัวตน (Privacy Policy: supabase.com/privacy)</li>
+      <li><strong>Google Gemini AI</strong> – AI Financial Advisor (ข้อมูลทางการเงินจะถูกส่งเพื่อวิเคราะห์ โดยไม่ระบุตัวตน)</li>
+      <li><strong>Expo / React Native</strong> – แพลตฟอร์มสำหรับรันแอปบนมือถือ</li>
+    </ul>
+  </div>
+
+  <!-- User Rights -->
+  <div class="card">
+    <div class="section-badge"><span class="dot"></span>สิทธิ์ของผู้ใช้</div>
+    <h2>สิทธิ์ของคุณ</h2>
+    <ul>
+      <li>ขอดูข้อมูลส่วนตัวที่เราจัดเก็บ</li>
+      <li>แก้ไขหรืออัปเดตข้อมูลผ่านหน้าโปรไฟล์ในแอป</li>
+      <li>ส่งออกข้อมูลของคุณในรูปแบบ JSON ผ่านฟีเจอร์ Data Backup</li>
+      <li>ลบบัญชีและข้อมูลทั้งหมดของคุณออกจากระบบได้ตลอดเวลา</li>
+      <li>ปฏิเสธการส่งข้อมูลไปยัง AI (โดยไม่ใช้ฟีเจอร์ AI Advisor)</li>
+    </ul>
+  </div>
+
+  <!-- Children -->
+  <div class="card">
+    <div class="section-badge"><span class="dot"></span>ผู้เยาว์</div>
+    <h2>การคุ้มครองผู้เยาว์</h2>
+    <p>
+      แอปพลิเคชัน WishPlan ไม่ได้ออกแบบมาสำหรับเด็กอายุต่ำกว่า 13 ปี
+      และเราไม่มีการเก็บข้อมูลส่วนตัวของเด็กอายุต่ำกว่า 13 ปีโดยเจตนา
+      หากคุณเชื่อว่ามีการเก็บข้อมูลดังกล่าว กรุณาติดต่อเรา
+    </p>
+  </div>
+
+  <!-- Changes -->
+  <div class="card">
+    <div class="section-badge"><span class="dot"></span>การอัปเดต</div>
+    <h2>การเปลี่ยนแปลงนโยบาย</h2>
+    <p>
+      เราอาจปรับปรุงนโยบายความเป็นส่วนตัวนี้เป็นครั้งคราว
+      เมื่อมีการเปลี่ยนแปลงสำคัญ เราจะแจ้งให้คุณทราบผ่านแอปพลิเคชัน
+      การใช้งานแอปต่อไปหลังจากการแจ้งเตือน ถือว่าคุณยอมรับนโยบายที่แก้ไขแล้ว
+    </p>
+    <div class="date-chip">📅 วันที่มีผลบังคับใช้: <strong>14 ตุลาคม 2026</strong></div>
+  </div>
+
+  <!-- Contact -->
+  <div class="contact-card">
+    <h2>📬 ติดต่อเรา</h2>
+    <p>หากมีคำถามเกี่ยวกับนโยบายความเป็นส่วนตัว กรุณาติดต่อเราได้ที่</p>
+    <a href="mailto:support@wishplan.app">support@wishplan.app</a>
+  </div>
+
+</main>
+
+<footer>
+  <p>© 2026 <strong>WishPlan</strong> – วางแผนการเงิน ติดตามเป้าหมายในฝัน 🌟</p>
+  <p style="margin-top:8px; font-size:12px;">นโยบายนี้ครอบคลุมการใช้งาน WishPlan Mobile App สำหรับ Android</p>
+</footer>
+
+</body>
+</html>
