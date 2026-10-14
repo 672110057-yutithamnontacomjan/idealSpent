@@ -8,9 +8,7 @@ import {
   StatusBar, 
   ActivityIndicator, 
   TouchableOpacity, 
-  TextInput,
-  Modal,
-  NativeModules
+  TextInput
 } from 'react-native';
 import { WebView } from 'react-native-webview';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -24,7 +22,6 @@ export default function App() {
   const [error, setError] = useState(false);
   const [isReady, setIsReady] = useState(false);
   const [key, setKey] = useState(1);
-  const [showConfigModal, setShowConfigModal] = useState(false);
   const webViewRef = useRef(null);
 
   useEffect(() => {
@@ -196,71 +193,8 @@ export default function App() {
             )}
           />
 
-          {/* Quick Floating Toolbar for Reload & Settings */}
-          <View style={styles.floatingBar}>
-            <TouchableOpacity 
-              style={styles.floatingBtn}
-              onPress={() => {
-                setKey(prev => prev + 1);
-                webViewRef.current?.reload();
-              }}
-            >
-              <Text style={styles.floatingBtnText}>🔄 รีเฟรช</Text>
-            </TouchableOpacity>
-            <TouchableOpacity 
-              style={styles.floatingBtn}
-              onPress={() => {
-                setEditingUrl(serverUrl);
-                setShowConfigModal(true);
-              }}
-            >
-              <Text style={styles.floatingBtnText}>⚙️ URL</Text>
-            </TouchableOpacity>
-          </View>
-
         </View>
       )}
-
-      {/* URL Settings Modal */}
-      <Modal
-        visible={showConfigModal}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={() => setShowConfigModal(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>⚙️ เปลี่ยน Dev Server URL</Text>
-            <Text style={styles.modalSub}>เปลี่ยน IP หรือ Host ของ Vite Dev Server (port 5173)</Text>
-
-            <TextInput
-              style={styles.modalInput}
-              value={editingUrl}
-              onChangeText={setEditingUrl}
-              placeholder="http://192.168.x.x:5173"
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="url"
-            />
-
-            <View style={styles.modalButtons}>
-              <TouchableOpacity
-                style={[styles.modalBtn, styles.modalCancelBtn]}
-                onPress={() => setShowConfigModal(false)}
-              >
-                <Text style={styles.modalCancelText}>ยกเลิก</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={[styles.modalBtn, styles.modalSaveBtn]}
-                onPress={() => handleApplyUrl(editingUrl)}
-              >
-                <Text style={styles.modalSaveText}>เชื่อมต่อ</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
 
     </SafeAreaView>
   );
@@ -295,27 +229,6 @@ const styles = StyleSheet.create({
   loadingSubText: {
     color: '#94a3b8',
     fontSize: 12,
-  },
-  floatingBar: {
-    position: 'absolute',
-    top: 10,
-    right: 12,
-    flexDirection: 'row',
-    gap: 6,
-    zIndex: 999,
-  },
-  floatingBtn: {
-    backgroundColor: 'rgba(15, 23, 42, 0.65)',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
-  },
-  floatingBtnText: {
-    color: '#ffffff',
-    fontSize: 11,
-    fontWeight: 'bold',
   },
 
   errorContainer: {
@@ -423,67 +336,5 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: '#94a3b8',
     textAlign: 'center',
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
-  },
-  modalContent: {
-    width: '100%',
-    maxWidth: 320,
-    backgroundColor: '#ffffff',
-    borderRadius: 20,
-    padding: 20,
-    gap: 12,
-  },
-  modalTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#0f172a',
-  },
-  modalSub: {
-    fontSize: 12,
-    color: '#64748b',
-  },
-  modalInput: {
-    backgroundColor: '#f1f5f9',
-    borderWidth: 1,
-    borderColor: '#e2e8f0',
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 13,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-    color: '#0f172a',
-  },
-  modalButtons: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: 8,
-    marginTop: 6,
-  },
-  modalBtn: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 10,
-  },
-  modalCancelBtn: {
-    backgroundColor: '#f1f5f9',
-  },
-  modalSaveBtn: {
-    backgroundColor: '#059669',
-  },
-  modalCancelText: {
-    color: '#64748b',
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  modalSaveText: {
-    color: '#ffffff',
-    fontSize: 12,
-    fontWeight: 'bold',
   },
 });
