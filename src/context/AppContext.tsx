@@ -11,7 +11,8 @@ import {
   Priority, 
   Category, 
   CategoryBudget, 
-  RecurringExpense 
+  RecurringExpense,
+  AccentTheme 
 } from '../types';
 import { translations } from '../utils/translations';
 import { supabase, isSupabaseConfigured, configureSupabase } from '../lib/supabase';
@@ -29,6 +30,7 @@ interface AppContextType {
   activeTab: string;
   language: 'th' | 'en';
   theme: 'light' | 'dark';
+  accentTheme: AccentTheme;
   t: typeof translations.th;
   
   isSupabaseConnected: boolean;
@@ -48,6 +50,7 @@ interface AppContextType {
   setActiveTab: (tab: string) => void;
   setLanguage: (lang: 'th' | 'en') => void;
   setTheme: (theme: 'light' | 'dark') => void;
+  setAccentTheme: (accent: AccentTheme) => void;
   configureSupabaseConnection: (url: string, anonKey: string) => boolean;
   
   // Auth
@@ -98,6 +101,7 @@ const DEFAULT_USER: User = {
   currency: 'THB',
   language: 'th',
   theme: 'light',
+  accentTheme: 'emerald',
   notificationsEnabled: true,
   createdAt: '2026-01-01',
 };
@@ -442,6 +446,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   const [language, setLanguageState] = useState<'th' | 'en'>(user?.language || 'th');
   const [theme, setThemeState] = useState<'light' | 'dark'>(user?.theme || 'light');
+  const [accentTheme, setAccentThemeState] = useState<AccentTheme>(() => {
+    return user?.accentTheme || (localStorage.getItem('wishplan_accent_theme') as AccentTheme) || 'emerald';
+  });
 
   // Sync to LocalStorage
   useEffect(() => {
@@ -486,6 +493,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       document.documentElement.classList.remove('dark');
     }
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-accent', accentTheme);
+    localStorage.setItem('wishplan_accent_theme', accentTheme);
+  }, [accentTheme]);
+
+  useEffect(() => {
+    if (user?.accentTheme && user.accentTheme !== accentTheme) {
+      setAccentThemeState(user.accentTheme);
+    }
+  }, [user?.accentTheme]);
 
   // Supabase Auth and Data Sync
   useEffect(() => {
@@ -560,6 +578,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setThemeState(newTheme);
     if (user) {
       setUser({ ...user, theme: newTheme });
+    }
+  };
+
+  const setAccentTheme = (newAccent: AccentTheme) => {
+    setAccentThemeState(newAccent);
+    if (user) {
+      setUser({ ...user, accentTheme: newAccent });
     }
   };
 
@@ -1359,6 +1384,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setActiveTab,
         setLanguage,
         setTheme,
+        accentTheme,
+        setAccentTheme,
         configureSupabaseConnection,
         login,
         demoLogin,

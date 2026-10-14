@@ -1,23 +1,18 @@
 import React, { useState } from 'react';
 import { 
-  User as 
-  
-  
-  
-  
   Moon, 
   Sun, 
-  
   Download, 
   Upload, 
   RotateCcw, 
   LogOut, 
   CheckCircle2, 
   ShieldCheck,
-  
+  Palette,
+  Check
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { User } from '../../types';
+import { User, AccentTheme } from '../../types';
 import { MyProgressSection } from '../gamification/MyProgressSection';
 
 export const ProfileView: React.FC = () => {
@@ -26,6 +21,8 @@ export const ProfileView: React.FC = () => {
     updateUser, 
     theme, 
     setTheme, 
+    accentTheme,
+    setAccentTheme,
     language, 
     setLanguage, 
     logout, 
@@ -54,6 +51,7 @@ export const ProfileView: React.FC = () => {
       monthlySavingsGoal: typeof monthlySavingsGoal === 'number' ? monthlySavingsGoal : parseFloat(monthlySavingsGoal) || 0,
       currency,
       notificationsEnabled,
+      accentTheme,
     });
 
     setSaveSuccess(true);
@@ -235,6 +233,69 @@ export const ProfileView: React.FC = () => {
             </div>
           </div>
 
+        </div>
+
+        {/* Accent Color Palette Selector */}
+        <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <div className="w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                <Palette className="w-3.5 h-3.5" />
+              </div>
+              <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                {t.accentColor}
+              </label>
+            </div>
+            <span className="text-[11px] text-slate-400 font-medium">
+              ปรับสีสันและอารมณ์ของทั้งแอป
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            {[
+              { id: 'emerald' as AccentTheme, name: t.themeEmerald, color: '#10b981', desc: 'มินิมอล สดชื่น พรีเมียม' },
+              { id: 'teal' as AccentTheme, name: t.themeTeal, color: '#14b8a6', desc: 'ฟ้าอมเขียว ทะเลใส สบายตา' },
+              { id: 'indigo' as AccentTheme, name: t.themeIndigo, color: '#6366f1', desc: 'ม่วงคราม หรูหรา สุขุม' },
+              { id: 'rose' as AccentTheme, name: t.themeRose, color: '#f43f5e', desc: 'ชมพูกุหลาบ อบอุ่น มีสไตล์' },
+              { id: 'amber' as AccentTheme, name: t.themeAmber, color: '#f59e0b', desc: 'ส้มทองอำพัน มั่งคั่ง สดใส' },
+            ].map((opt) => {
+              const isSelected = accentTheme === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setAccentTheme(opt.id)}
+                  className={`relative p-3 rounded-2xl border text-left flex flex-col gap-2 transition-all cursor-pointer ${
+                    isSelected
+                      ? 'border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/40 shadow-sm ring-2 ring-emerald-500/20'
+                      : 'border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/40 hover:border-slate-300 dark:hover:border-slate-600'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span
+                      className="w-5 h-5 rounded-full shadow-inner flex items-center justify-center text-white"
+                      style={{ backgroundColor: opt.color }}
+                    >
+                      {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                    </span>
+                    {isSelected && (
+                      <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-full bg-emerald-500 text-white">
+                        ใช้งาน
+                      </span>
+                    )}
+                  </div>
+                  <div>
+                    <p className={`text-xs font-bold leading-tight ${isSelected ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-800 dark:text-slate-200'}`}>
+                      {opt.name}
+                    </p>
+                    <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 font-medium leading-tight">
+                      {opt.desc}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Notifications Checkbox */}

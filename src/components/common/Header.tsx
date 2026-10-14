@@ -9,10 +9,12 @@ import {
   PlusCircle, 
   Sparkles,
   User as UserIcon,
-  LogOut
+  LogOut,
+  Palette
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { NotificationModal } from './NotificationModal';
+import { AccentTheme } from '../../types';
 
 interface HeaderProps {
   onOpenAddWish: () => void;
@@ -25,6 +27,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenAddWish, onOpenAddTransact
     notifications, 
     theme, 
     setTheme, 
+    accentTheme,
+    setAccentTheme,
     language, 
     setLanguage, 
     deviceMode, 
@@ -149,6 +153,23 @@ export const Header: React.FC<HeaderProps> = ({ onOpenAddWish, onOpenAddTransact
             {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-500" />}
           </button>
 
+          {/* Quick Accent Theme Cycler */}
+          <button
+            onClick={() => {
+              const themes: AccentTheme[] = ['emerald', 'teal', 'indigo', 'rose', 'amber'];
+              const nextIndex = (themes.indexOf(accentTheme) + 1) % themes.length;
+              setAccentTheme(themes[nextIndex]);
+            }}
+            title={`ธีมสีปัจจุบัน: ${accentTheme} (คลิกเพื่อสลับธีมสีด่วน)`}
+            className="p-1.5 sm:p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all shrink-0 relative group"
+          >
+            <Palette className="w-4 h-4 text-emerald-500 group-hover:rotate-12 transition-transform" />
+            <span 
+              className="absolute bottom-1 right-1 w-2 h-2 rounded-full border border-white dark:border-slate-900 shadow-sm"
+              style={{ backgroundColor: 'var(--primary)' }}
+            />
+          </button>
+
           {/* Notification Center */}
           <div className="relative">
             <button
@@ -191,6 +212,40 @@ export const Header: React.FC<HeaderProps> = ({ onOpenAddWish, onOpenAddTransact
                     <p className="font-semibold text-sm text-slate-800 dark:text-slate-100 truncate">{user.name}</p>
                     <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{user.email}</p>
                   </div>
+                  <div className="px-4 py-2.5 border-b border-slate-100 dark:border-slate-700/60">
+                    <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                      <Palette className="w-3 h-3 text-emerald-500" />
+                      <span>{t.accentColor}</span>
+                    </p>
+                    <div className="flex items-center justify-between gap-1">
+                      {[
+                        { id: 'emerald' as AccentTheme, color: '#10b981', title: t.themeEmerald },
+                        { id: 'teal' as AccentTheme, color: '#14b8a6', title: t.themeTeal },
+                        { id: 'indigo' as AccentTheme, color: '#6366f1', title: t.themeIndigo },
+                        { id: 'rose' as AccentTheme, color: '#f43f5e', title: t.themeRose },
+                        { id: 'amber' as AccentTheme, color: '#f59e0b', title: t.themeAmber },
+                      ].map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setAccentTheme(item.id);
+                          }}
+                          title={item.title}
+                          className={`w-6 h-6 rounded-full transition-all flex items-center justify-center cursor-pointer ${
+                            accentTheme === item.id ? 'ring-2 ring-offset-2 ring-emerald-500 scale-110 shadow-sm' : 'hover:scale-105 opacity-80 hover:opacity-100'
+                          }`}
+                          style={{ backgroundColor: item.color }}
+                        >
+                          {accentTheme === item.id && (
+                            <span className="w-1.5 h-1.5 rounded-full bg-white" />
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
                   <button
                     onClick={() => setActiveTab('profile')}
                     className="w-full px-4 py-2 text-left text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/50 flex items-center gap-2"

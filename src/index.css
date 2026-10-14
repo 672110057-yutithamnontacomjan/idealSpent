@@ -1,13 +1,129 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
+@theme {
+  --color-emerald-50: var(--accent-50);
+  --color-emerald-100: var(--accent-100);
+  --color-emerald-200: var(--accent-200);
+  --color-emerald-300: var(--accent-300);
+  --color-emerald-400: var(--accent-400);
+  --color-emerald-500: var(--accent-500);
+  --color-emerald-600: var(--accent-600);
+  --color-emerald-700: var(--accent-700);
+  --color-emerald-800: var(--accent-800);
+  --color-emerald-900: var(--accent-900);
+  --color-emerald-950: var(--accent-950);
+}
+
 @layer base {
-  :root {
-    --primary: #10b981;
-    --primary-dark: #059669;
-    --primary-light: #34d399;
+  /* Default: Modern Emerald & Mint */
+  :root,
+  :root[data-accent="emerald"] {
+    --primary: #059669;
+    --primary-dark: #047857;
+    --primary-light: #10b981;
     --secondary: #3b82f6;
     --secondary-dark: #2563eb;
     --accent: #f59e0b;
+
+    --accent-50: #ecfdf5;
+    --accent-100: #d1fae5;
+    --accent-200: #a7f3d0;
+    --accent-300: #6ee7b7;
+    --accent-400: #34d399;
+    --accent-500: #10b981;
+    --accent-600: #059669;
+    --accent-700: #047857;
+    --accent-800: #065f46;
+    --accent-900: #064e3b;
+    --accent-950: #022c22;
+  }
+
+  /* Ocean Teal & Cyan */
+  :root[data-accent="teal"] {
+    --primary: #0d9488;
+    --primary-dark: #0f766e;
+    --primary-light: #14b8a6;
+    --secondary: #0284c7;
+    --secondary-dark: #0369a1;
+    --accent: #f59e0b;
+
+    --accent-50: #f0fdfa;
+    --accent-100: #ccfbf1;
+    --accent-200: #99f6e4;
+    --accent-300: #5eead4;
+    --accent-400: #2dd4bf;
+    --accent-500: #14b8a6;
+    --accent-600: #0d9488;
+    --accent-700: #0f766e;
+    --accent-800: #115e59;
+    --accent-900: #134e4a;
+    --accent-950: #042f2e;
+  }
+
+  /* Royal Indigo / Deep Violet */
+  :root[data-accent="indigo"] {
+    --primary: #4f46e5;
+    --primary-dark: #4338ca;
+    --primary-light: #6366f1;
+    --secondary: #8b5cf6;
+    --secondary-dark: #7c3aed;
+    --accent: #ec4899;
+
+    --accent-50: #eef2ff;
+    --accent-100: #e0e7ff;
+    --accent-200: #c7d2fe;
+    --accent-300: #a5b4fc;
+    --accent-400: #818cf8;
+    --accent-500: #6366f1;
+    --accent-600: #4f46e5;
+    --accent-700: #4338ca;
+    --accent-800: #3730a3;
+    --accent-900: #312e81;
+    --accent-950: #1e1b4b;
+  }
+
+  /* Sunset Rose */
+  :root[data-accent="rose"] {
+    --primary: #e11d48;
+    --primary-dark: #be123c;
+    --primary-light: #f43f5e;
+    --secondary: #fb7185;
+    --secondary-dark: #f43f5e;
+    --accent: #f59e0b;
+
+    --accent-50: #fff1f2;
+    --accent-100: #ffe4e6;
+    --accent-200: #fecdd3;
+    --accent-300: #fda4af;
+    --accent-400: #fb7185;
+    --accent-500: #f43f5e;
+    --accent-600: #e11d48;
+    --accent-700: #be123c;
+    --accent-800: #9f1239;
+    --accent-900: #881337;
+    --accent-950: #4c0519;
+  }
+
+  /* Golden Amber */
+  :root[data-accent="amber"] {
+    --primary: #d97706;
+    --primary-dark: #b45309;
+    --primary-light: #f59e0b;
+    --secondary: #ea580c;
+    --secondary-dark: #c2410c;
+    --accent: #10b981;
+
+    --accent-50: #fffbeb;
+    --accent-100: #fef3c7;
+    --accent-200: #fde68a;
+    --accent-300: #fcd34d;
+    --accent-400: #fbbf24;
+    --accent-500: #f59e0b;
+    --accent-600: #d97706;
+    --accent-700: #b45309;
+    --accent-800: #92400e;
+    --accent-900: #78350f;
+    --accent-950: #451a03;
   }
 }
 

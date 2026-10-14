@@ -16,6 +16,8 @@ export type Category =
   | 'Investment'
   | 'Other';
 
+export type AccentTheme = 'emerald' | 'teal' | 'indigo' | 'rose' | 'amber';
+
 export interface User {
   id: string;
   name: string;
@@ -26,6 +28,7 @@ export interface User {
   currency: 'THB' | 'USD' | 'EUR' | 'JPY' | 'GBP';
   language: 'th' | 'en';
   theme: 'light' | 'dark';
+  accentTheme?: AccentTheme;
   notificationsEnabled: boolean;
   pin?: string;
   createdAt: string;
