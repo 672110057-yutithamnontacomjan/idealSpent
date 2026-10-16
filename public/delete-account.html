@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account Deletion Request – WishPlan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --emerald: #059669;
+      --emerald-dark: #064e3b;
+      --emerald-light: #d1fae5;
+      --danger: #ef4444;
+      --danger-light: #fee2e2;
+      --danger-dark: #991b1b;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Kanit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+    }
+
+    /* Hero Header */
+    header {
+      background: linear-gradient(135deg, var(--emerald-dark) 0%, var(--emerald) 60%, #10b981 100%);
+      color: white;
+      padding: 60px 24px 70px;
+      text-align: center;
+      position: relative;
+    }
+
+    .header-icon {
+      font-size: 56px;
+      margin-bottom: 12px;
+      display: block;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.2));
+    }
+
+    header h1 {
+      font-size: clamp(26px, 4vw, 38px);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 16px;
+      opacity: 0.9;
+    }
+
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 16px;
+      border-radius: 9999px;
+      margin-top: 16px;
+      font-size: 13px;
+    }
+
+    main {
+      max-width: 800px;
+      margin: -30px auto 60px;
+      padding: 0 20px;
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 32px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    .card h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--emerald-light);
+      color: var(--emerald-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .danger-badge {
+      background: var(--danger-light);
+      color: var(--danger-dark);
+    }
+
+    .step-box {
+      background: #f1f5f9;
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-top: 12px;
+      border-left: 4px solid var(--emerald);
+    }
+
+    .step-box.email-step {
+      border-left-color: #3b82f6;
+      background: #eff6ff;
+    }
+
+    .step-box h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 4px;
+    }
+
+    ul {
+      padding-left: 20px;
+      margin-top: 8px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    .tag-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .tag-item {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 13px;
+    }
+
+    .tag-item.deleted {
+      border-color: #fecaca;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    .tag-item.kept {
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+      color: #166534;
+    }
+
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--danger);
+      color: white;
+      text-decoration: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.2s;
+      margin-top: 12px;
+    }
+
+    .btn-action:hover {
+      background: var(--danger-dark);
+      transform: translateY(-1px);
+    }
+
+    footer {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="header-icon">🗑️</span>
+  <h1>การขอลบบัญชีและข้อมูลผู้ใช้</h1>
+  <p>Account & Data Deletion Request – WishPlan Application</p>
+  <div class="meta-chip">
+    <span>📱 <strong>App:</strong> WishPlan</span>
+    <span>•</span>
+    <span>👤 <strong>Developer:</strong> WishPlan Team / Yutitham</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- Overview -->
+  <div class="card">
+    <h2><span class="badge-icon">ℹ️</span> ภาพรวมนโยบายการลบข้อมูล (Overview)</h2>
+    <p>
+      เพื่อให้เป็นไปตามนโยบายคุ้มครองข้อมูลส่วนบุคคลของ Google Play Store และเคารพสิทธิ์ความเป็นส่วนตัวของผู้ใช้ 
+      ผู้ใช้งานแอปพลิเคชัน <strong>WishPlan</strong> สามารถส่งคำขอลบบัญชีผู้ใช้และข้อมูลที่เกี่ยวข้องทั้งหมดได้ตลอดเวลา
+    </p>
+  </div>
+
+  <!-- Steps -->
+  <div class="card">
+    <h2><span class="badge-icon">📝</span> ขั้นตอนการขอลบบัญชี (How to Request Account Deletion)</h2>
+    <p>คุณสามารถเลือกลบบัญชีได้ 2 วิธีตามความสะดวกของคุณ:</p>
+
+    <!-- Method 1 -->
+    <div class="step-box">
+      <h3>วิธีที่ 1: ลบผ่านแอปพลิเคชันทันที (In-App Deletion - แนะนำ)</h3>
+      <ol style="padding-left: 20px; margin-top: 6px;">
+        <li>เปิดแอปพลิเคชัน <strong>WishPlan</strong> บนอุปกรณ์ของคุณ</li>
+        <li>ไปที่หน้า <strong>โปรไฟล์ / ตั้งค่า (Profile & Settings)</strong></li>
+        <li>เลื่อนลงมาที่หัวข้อ <strong>"การจัดการบัญชี" (Account Management)</strong></li>
+        <li>กดปุ่ม <strong>"ลบบัญชีผู้ใช้" (Delete Account)</strong> และกดยืนยัน</li>
+        <li>ระบบจะทำการลบบัญชีและข้อมูลทั้งหมดของคุณทันที</li>
+      </ol>
+    </div>
+
+    <!-- Method 2 -->
+    <div class="step-box email-step">
+      <h3>วิธีที่ 2: ส่งคำขอผ่านอีเมล (Request via Email)</h3>
+      <p>หากคุณลบแอปไปแล้วหรือไม่สามารถเข้าใช้งานแอปได้ สามารถส่งอีเมลคำขอลบบัญชีมาหาเราได้โดยตรง:</p>
+      <ul style="padding-left: 20px; margin-top: 6px;">
+        <li>ส่งอีเมลมาที่: <strong style="color: #2563eb;">yutithamnontacomjan@gmail.com</strong> หรือ <strong>support@wishplan.app</strong></li>
+        <li>หัวข้ออีเมล (Subject): <code>ขอลบบัญชี WishPlan / Account Deletion Request</code></li>
+        <li>โปรดส่งจาก<strong>อีเมลที่คุณใช้ลงทะเบียน</strong>ในแอป พร้อมระบุชื่อผู้ใช้งาน</li>
+        <li>ทีมงานจะดำเนินการลบข้อมูลทั้งหมดและแจ้งผลให้ทราบภายใน <strong>7 วันทำการ</strong></li>
+      </ul>
+      <a href="mailto:yutithamnontacomjan@gmail.com?subject=WishPlan%20Account%20Deletion%20Request" class="btn-action">
+        ✉️ ส่งอีเมลขอลบบัญชีทันที
+      </a>
+    </div>
+  </div>
+
+  <!-- Data Types -->
+  <div class="card">
+    <h2><span class="badge-icon danger-badge">🛡️</span> ข้อมูลที่จะถูกลบและระยะเวลาจัดเก็บ (Data Types & Retention)</h2>
+    
+    <h3 style="font-size: 15px; margin-top: 10px;">🔴 ข้อมูลที่จะถูกลบถาวร (Data that will be permanently deleted):</h3>
+    <div class="tag-grid">
+      <div class="tag-item deleted">✓ ข้อมูลโปรไฟล์ส่วนตัว (ชื่อ, อีเมล, รหัสผ่าน)</div>
+      <div class="tag-item deleted">✓ รายการเป้าหมายในฝัน (Wishlist Goals ทั้งหมด)</div>
+      <div class="tag-item deleted">✓ ประวัติธุรกรรม รายรับ รายจ่าย เงินออม</div>
+      <div class="tag-item deleted">✓ งบประมาณรายหมวดหมู่ (Category Budgets)</div>
+      <div class="tag-item deleted">✓ ค่าสมาชิกและบิลรายเดือน (Recurring Subscriptions)</div>
+      <div class="tag-item deleted">✓ ประวัติสนทนา AI Financial Coach และแต้ม Streak/XP</div>
+    </div>
+
+    <h3 style="font-size: 15px; margin-top: 18px;">🟢 ข้อมูลที่จะยังคงเก็บไว้ (Data kept):</h3>
+    <div class="tag-grid">
+      <div class="tag-item kept">✓ <strong>ไม่มี (None)</strong> – ข้อมูลทั้งหมดจะถูกลบออกจากฐานข้อมูล Supabase อย่างสมบูรณ์ ไม่มีการเก็บข้อมูลส่วนบุคคลสำรองไว้</div>
+    </div>
+
+    <h3 style="font-size: 15px; margin-top: 18px;">⏳ ระยะเวลาการลบ (Retention & Deletion Timeline):</h3>
+    <ul>
+      <li><strong>ลบผ่านแอป:</strong> มีผลทันทีแบบ Real-time ข้อมูลจะถูกทำลายทันทีที่ยืนยัน</li>
+      <li><strong>แจ้งลบผ่านอีเมล:</strong> ดำเนินการลบเสร็จสิ้นภายในไม่เกิน 7-14 วันหลังยืนยันตัวตน</li>
+    </ul>
+  </div>
+
+  <!-- English Summary for Google Reviewers -->
+  <div class="card" style="background: #fafafa;">
+    <h2><span class="badge-icon">🌐</span> English Summary for Google Play Reviewers</h2>
+    <p><strong>App:</strong> WishPlan | <strong>Package:</strong> com67.example.myapp</p>
+    <p style="margin-top: 8px;">
+      Users of WishPlan can request full deletion of their account and associated data either directly in the app (Settings &gt; Delete Account) or by emailing the developer at <a href="mailto:yutithamnontacomjan@gmail.com">yutithamnontacomjan@gmail.com</a>.
+    </p>
+    <p style="margin-top: 8px;">
+      <strong>Deleted Data:</strong> User account profile (email, name, authentication credentials), wishlist targets, financial transaction history, category budgets, recurring subscriptions, and AI chat logs.
+    </p>
+    <p style="margin-top: 8px;">
+      <strong>Data Retention:</strong> Zero data is retained after deletion. In-app deletions take effect immediately. Email requests are executed within 7-14 business days.
+    </p>
+  </div>
+
+</main>
+
+<footer>
+  <p>© 2026 <strong>WishPlan</strong> – Account Deletion & Privacy Center</p>
+  <p style="margin-top: 6px;"><a href="privacy-policy.html" style="color: var(--emerald); text-decoration: none;">ดูนโยบายความเป็นส่วนตัว (Privacy Policy)</a></p>
+</footer>
+
+</body>
+</html>
