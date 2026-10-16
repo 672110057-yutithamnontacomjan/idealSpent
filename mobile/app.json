@@ -15,14 +15,14 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com67.example.myapp"
+      "bundleIdentifier": "com.monz2315.wishplanmobile"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#059669"
       },
-      "package": "com67.example.myapp",
+      "package": "com.monz2315.wishplanmobile",
       "versionCode": 2,
       "permissions": []
     },
