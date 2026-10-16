@@ -2,7 +2,7 @@
   "expo": {
     "name": "WishPlan",
     "slug": "wishplan-mobile",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "sdkVersion": "57.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -23,7 +23,7 @@
         "backgroundColor": "#059669"
       },
       "package": "com.monz2315.wishplanmobile",
-      "versionCode": 2,
+      "versionCode": 3,
       "permissions": []
     },
     "androidNavigationBar": {
